@@ -1,11 +1,9 @@
-# Telikom Selfcare Next.js migration
+# Telikom Self-Care web demo
+One Next.js application on `/raggiana` and `/wantok`, with common screens, browser-local fixtures, and distinct blue artwork. The older HTML demo remains available separately under `/legacy`.
 
-This branch starts the Next.js project in the existing repository. The original index.html is retained unchanged for HTMLPreview. The two approved concepts are available at /raggiana and /wantok. The initial Next.js route shell embeds the existing interactive dashboards while the shared screens are migrated to native React components.
+## Run and release
+Use Node 22 or newer. Run `npm ci`, then `npm run build` and `npm start`. The build runs transaction and startup regression tests first and rejects prerendered routes that lack their visible dashboard markup. These checks are not substitutes for checking click behavior.
 
-## Build
-npm install
-npm run build
-npm start
+On each release, open both deployed URLs, confirm the named dashboard and artwork are visible, change active service, and open Recharge. Verify the 19 examples on pages 3–21 of the December 8 customer-flow PDF with reset fixtures on both variants. Use a phone-width viewport before sharing the links. No hourly polling is needed. If either browser route fails, do not report readiness.
 
-## Scope (not yet implemented in the new Next.js UI)
-Use the 8 December 2026 Telikom Self-Care Customer Flows as the functional reference: overview/usage, sign-in, registration/recovery, link/switch/unlink services, profile/appearance, plan catalogue/purchase, recharge-and-return, card/BSP Pay, voucher, Loan Me, GetPawa, credit transfer, billing, statements, activity/receipts, declined/pending payments, validation/offline handling, help centre/TeliBot. Use simulated accounts and transactions only, shared state and components across the two themes. Preserve the official logo, approved Telikom blues, and existing homepage artwork. No real payment, OTP, customer account, or electricity token integration.
+The simulator never sends SMS, makes a payment, creates a real account, or issues a GetPawa token. Android sharing and dialer behavior are outside the browser demo. Login: sample numbers starting 700000, demo code 123456 or displayed password. My account → Test settings enables declines, pending, offline, and reset.

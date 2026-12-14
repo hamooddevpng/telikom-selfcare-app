@@ -1,0 +1,51 @@
+.shell{--blue:#0055a5;--navy:#002b49;--ink:#102746;--paper:#fff;--bg:#eef5fc;--sub:#f3f8fe;--stroke:#c0d6e9;--dim:#3e5e7c;min-height:100dvh;background:var(--bg);color:var(--ink);font-size:16px}
+.shell[data-theme=dark]{--ink:#eaf6ff;--paper:#142d46;--bg:#0b2034;--sub:#1f3a54;--stroke:#466582;--dim:#c5ddf1;--blue:#9bd4ff}
+.shell *{box-sizing:border-box}
+.shell button,.shell input,.shell select{font:inherit}
+.shell button{min-height:44px;color:var(--ink);background:var(--sub);border:1px solid var(--stroke);border-radius:11px;padding:8px 14px;cursor:pointer}
+.shell button:hover,.shell button[aria-current=page],.shell button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.shell a{color:var(--blue)}
+.shell :focus-visible{outline:3px solid #39a4ff;outline-offset:3px}
+.shell input:not([type=checkbox]),.shell select{min-height:44px;width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--stroke);border-radius:9px;padding:8px 10px}
+.header{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px max(16px,calc((100% - 1040px)/2));background:var(--paper);border-bottom:1px solid var(--stroke)}
+.header>div{display:flex;align-items:center;gap:8px}
+.brand{width:110px;max-width:23vw;height:auto;padding:4px;border-radius:6px;background:white}
+.header span{font-weight:650}
+.variants a{padding:8px;border-radius:8px;text-decoration:none}
+.variants a[aria-current=page]{background:var(--sub);font-weight:700}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(100deg,#003469,#064e8f);min-height:clamp(215px,31vw,310px);color:#fff}
+.heroText{position:relative;z-index:1;width:min(100%,1040px);margin:auto;padding:40px 18px 48px;text-shadow:0 2px 8px #002b49}
+.heroText>span,.kicker{font-size:.75rem;font-weight:800;letter-spacing:.13em}
+.heroText h1{font-size:clamp(2.8rem,8vw,5.3rem);letter-spacing:-.055em;line-height:1;margin:12px 0}
+.heroText p{font-size:clamp(.95rem,2.5vw,1.15rem);max-width:22ch;margin:0}
+.bird{position:absolute;right:max(-60px,calc((100% - 990px)/2));top:-12px;width:min(83%,575px);height:112%;opacity:.93}
+.photo{position:absolute;inset:0;z-index:-1}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:center 48%}
+.hero[data-variant=wantok]:after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#002b49ed,#003b8060 75%)}
+.wrap{max-width:1076px;margin:auto;padding:0 18px}
+.serviceBar{display:flex;align-items:end;justify-content:space-between;gap:12px;background:var(--paper);border:1px solid var(--stroke);border-radius:14px;padding:12px 16px;margin:-22px 0 12px;position:relative;z-index:2}
+.serviceBar span{color:var(--dim)}
+.serviceBar .field{margin:0;width:min(100%,340px)}
+.nav{display:flex;gap:8px;overflow:auto;padding:4px 3px 12px}
+.nav button{white-space:nowrap}
+.card{margin:12px 0;background:var(--paper);border:1px solid var(--stroke);border-radius:18px;box-shadow:0 12px 22px #002b4910;padding:clamp(18px,4vw,32px)}
+.card h2{font-size:clamp(1.5rem,4vw,2rem);margin:0 0 14px}
+.card h3{margin:18px 0 6px}
+.card .kicker{color:var(--dim)}
+.card p{line-height:1.5}
+.card details{padding:10px 0;border-bottom:1px solid var(--stroke)}
+.card summary{cursor:pointer;font-weight:700}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px;max-width:520px}
+.field span{font-weight:650}
+.shell .primary{background:#0055a5;color:white;border-color:#0055a5;font-weight:700}
+.shell .primary:hover{background:#003b80;color:white}
+.actions{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin:10px 0}
+.actions .field{margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.stats>div,.subcard{background:var(--sub);border:1px solid var(--stroke);border-radius:12px;padding:12px;margin:8px 0}
+.stats strong{display:block;margin-top:6px;font-size:clamp(1.12rem,3vw,1.7rem)}
+.shell dl{display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:9px;padding:16px;background:var(--sub);border-radius:10px}
+.shell dl dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+.error{background:#ffe3e3;color:#721527;padding:12px 16px;border-radius:10px;margin:10px 0}
+.footer{padding:24px;text-align:center;color:var(--dim);font-size:.9rem}
+@media(max-width:440px){.serviceBar>span{display:none}.header span{display:none}.heroText p{max-width:17ch}}

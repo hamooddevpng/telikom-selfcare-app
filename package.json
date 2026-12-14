@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start --hostname 0.0.0.0"
+    "start": "next start --hostname 0.0.0.0",
+    "test": "node --test tests/*.test.mjs",
+    "prebuild": "npm test",
+    "postbuild": "node scripts/check-release.mjs"
   },
   "engines": {
     "node": ">=22.0.0"
