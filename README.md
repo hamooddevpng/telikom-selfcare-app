@@ -1,10 +1,10 @@
 # Telikom dashboard concepts
 
-[Open the five interactive dashboards](https://htmlpreview.github.io/?https://github.com/hamooddevpng/telikom-selfcare-app/blob/main/index.html)
+[Open the six interactive dashboards](https://htmlpreview.github.io/?https://github.com/hamooddevpng/telikom-selfcare-app/blob/main/index.html)
 
-Five mobile dashboard concepts, ordered from the quietest treatment to the most expressive. The artwork and animation use original SVG.
+Five original mobile dashboard concepts use blue SVG artwork and animation. The sixth, Wantok, uses the original Telikom website community photograph in responsive sizes.
 
-![The five dashboard concepts side by side](screenshots/Five-dashboard-overview.jpg)
+![Original five dashboard concepts, before the blue palette update](screenshots/Five-dashboard-overview.jpg)
 
 | Concept | Full-length phone screenshot |
 | --- | --- |
@@ -13,6 +13,8 @@ Five mobile dashboard concepts, ordered from the quietest treatment to the most 
 | Hiri Passage | [Motu voyaging-inspired dashboard](screenshots/3-hiri.png) |
 | Kundu Pulse | [Kundu-inspired dashboard](screenshots/4-kundu.png) |
 | Raggiana | [Plumage and mask-inspired collage](screenshots/5-raggiana.png) |
+
+[Open the Wantok concept directly](https://htmlpreview.github.io/?https://github.com/hamooddevpng/telikom-selfcare-app/blob/main/index.html#/wantok). The original five screenshots above predate the colour update; the live preview is current.
 
 Open index.html directly for offline review. Top-up, plans, and activity use sample accounts for the design demonstration.
 
