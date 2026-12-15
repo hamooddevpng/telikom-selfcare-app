@@ -6,7 +6,7 @@ export const plans=[
 ];
 export const money=n=>'K'+(n/100).toFixed(2);
 export function service(number,name,type,billing='Online') {
- return {number,name,type,billing,balance:type===prepaid?2450:type===postpaid?8500:12000,debt:0,usage:type===fixed?'84 GB remaining':type===postpaid?'12 GB remaining':'3.2 GB remaining',addOns:[]};
+ return {number,name,type,billing,balance:type===prepaid?2450:type===postpaid?8500:12000,debt:0,usage:type===fixed?'84 GB remaining':type===postpaid?'12 GB remaining':'2.8 GB remaining',addOns:[]};
 }
 export function seed() {
  return {services:[service('70000001','My mobile',prepaid),service('70000002','Work mobile',postpaid),service('70000003','Home internet',fixed)],active:'70000001',signedIn:true,profile:{name:'Demo customer',email:''},dark:false,test:false,offline:false,receipts:[],vouchers:[]};

@@ -4,7 +4,12 @@ for (const [route,title] of [['raggiana','Raggiana'],['wantok','Wantok']]) {
  const html=await readFile(new URL('../.next/server/app/'+route+'.html',import.meta.url),'utf8');
  assert.match(html,new RegExp('<h1[^>]*>'+title+'</h1>'), route+' must have visible dashboard markup');
  assert.match(html,/>Airtime balance</, route+' must render the account overview');
- assert.match(html,/<button[^>]*>Recharge<\/button>/,route+' must render a Recharge control');
+ const menu=html.match(/<nav[^>]+aria-label="Self-Care"[^>]*>[\s\S]*?<\/nav>/)?.[0]??'';
+ for(const entry of ['Home','Recharge','Plans','Activity','More']) {
+  assert.ok(menu.includes('<span>'+entry+'</span>'), route+' is missing '+entry+' in its primary menu');
+ }
+ assert.ok(html.includes('aria-label="Service balance"'),route+' must render the balance card');
+ assert.ok(html.includes(route==='raggiana'?'/concept-art/raggiana-motifs.svg':'/demo-art/wide'),route+' must keep its reference artwork');
  assert.doesNotMatch(html,/<iframe\b/i, route+' cannot fall back to the legacy iframe');
 }
 console.log('Both Self-Care variants contain server-rendered dashboard content.');
@@ -14,3 +19,8 @@ for (const asset of ['logo','mobile','wide']) {
  assert.equal(bytes.toString('ascii',0,4),asset==='logo'?'<svg':'RIFF');
 }
 console.log('All three preview artwork assets are present.');
+
+for(const file of ['logo-light','raggiana-motifs','raggiana-bird']){
+ const svg=await readFile(new URL('../public/concept-art/'+file+'.svg',import.meta.url),'utf8');
+ assert.ok(svg.startsWith('<svg')&&svg.includes('</svg>'),file+' reference artwork must render');
+}
