@@ -32,3 +32,14 @@ for(const file of ['logo-light','raggiana-motifs','raggiana-bird']){
  const svg=await readFile(new URL('../public/concept-art/'+file+'.svg',import.meta.url),'utf8');
  assert.ok(svg.startsWith('<svg')&&svg.includes('</svg>'),file+' reference artwork must render');
 }
+
+const rechargePhotos=new Set();
+for(const kind of ['topup','voucher','loan','power','transfer']){
+ const bytes=await readFile(new URL('../public/recharge-art/'+kind+'.webp',import.meta.url));
+ assert.equal(bytes.toString('ascii',0,4),'RIFF',kind+' must be a WebP image');
+ assert.equal(bytes.toString('ascii',8,12),'WEBP',kind+' must be a WebP image');
+ assert.ok(bytes.length>4096&&bytes.length<110000,kind+' must be a real, optimized image');
+ rechargePhotos.add(bytes.toString('base64'));
+}
+assert.equal(rechargePhotos.size,5,'Recharge requires five distinct full-bleed photographs');
+console.log('Five distinct Recharge photographs are present.');

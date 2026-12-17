@@ -40,10 +40,14 @@ const variants=['raggiana','wantok'];
      const art=dialog().locator('[data-recharge-art="'+key+'"]');
      await show(art);
      const box=await art.boundingBox();
-     assert.ok(box.width>=46&&box.height>=46,'glyph has room to be seen');
-     drawn.add((await art.locator('path').first().getAttribute('d')));
+     assert.ok(box.width>=300&&box.height>=85,'service photo fills the banner');
+     const photo=art.locator('img');
+     await photo.evaluate(img=>img.decode());
+     const src=await photo.evaluate(img=>img.currentSrc);
+     assert.ok(src.endsWith('/recharge-art/'+key+'.webp'), 'selected photo matches '+key);
+     drawn.add(src);
     }
-    assert.equal(drawn.size,5,'all five services have visibly distinct artwork');
+    assert.equal(drawn.size,5,'all five services have distinct photo assets');
     await button('Top up',dialog()).click();
     if(width>=1024){
      const d=await dialog().boundingBox();

@@ -15,7 +15,8 @@ same Telikom logo, Instrument Sans, reference artwork, balance cards and blue
 sheets. Phone uses fixed bottom navigation; desktop uses a left sidebar and a
 wide dashboard with balance and quick actions side by side. Recharge is a
 three-step bottom sheet on phone and a centered dialog on desktop. The five
-Recharge options use different glyphs, kept through Review and Receipt.
+Recharge options use different full-bleed images and glyphs. The selected
+photograph stays with the transaction through Review and Receipt.
 
 Direct access screens are available under each concept at `/sign-in` and
 `/sign-up`. The demo dashboard links still open directly; choose Sign out under
@@ -28,3 +29,17 @@ With the build served locally, run `node tests/browser-layout.cjs` with
 receipts, and the monthly-plan return. Also run `node tests/browser-auth.cjs`
 for sign-in and sign-up at the same widths. Use `DEMO_BASE` to verify the
 deployed URLs, and `SCREEN_OUT` to save screenshots at 390 and 1440 pixels.
+
+## Recharge artwork
+
+The optimized WebPs in `public/recharge-art/` are original generated photos
+for phone top-up, a voucher handover, Loan Me, a prepaid meter, and a phone-to-
+phone transfer. All five use the same deep-blue photographic treatment, with
+the subject placed near the centre so phone and desktop can crop safely.
+
+## Motion checks
+
+Run `node tests/browser-motion.cjs` on the built demo. It exercises actual tap,
+click and keyboard feedback through the Recharge options and verifies that
+checkout still completes with motion enabled or reduced. Motion is decorative:
+there is no delay before navigation or payment review and no audio or vibration.

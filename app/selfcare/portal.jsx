@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import {seed,types,plans,money,link,unlink,review,confirm} from './model.mjs';
 import styles from './portal.module.css';
+import {playControlFeedback} from './motion.js';
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
 const primaryNav=[['Overview','Home'],['Recharge','Recharge'],['Plans','Plans'],['Activity','Activity'],['More','More']];
 const titles={Overview:'Home',Recharge:'Recharge',Plans:'Plans',Activity:'Activity',More:'Menu',Usage:'Usage',Billing:'Billing','My account':'My account','Help centre':'Help centre',Notifications:'Notifications'};
@@ -37,6 +38,12 @@ export default function Portal({variant,access}){
  const inFlow=!!tx||!!receipt||section==='Recharge';
  const closeFlow=()=>{if(tx){Tx(null);ErrorText('');}else if(receipt){Receipt(null);ErrorText('');if(section==='Recharge')go(backTo);}else go(backTo);};
  const recharge=(type='topup',back='Overview')=>{go('Recharge',back);Kind(type);Form({...clean,amount:type==='power'?'50':type==='loan'?'3':'10'});};
+ useEffect(()=>{
+  if(section==='Recharge')for(const type of Object.keys(rechargeIcons)){
+   const image=new Image();
+   image.src='/recharge-art/'+type+'.webp';
+  }
+ },[section]);
  useEffect(()=>{if(inFlow){const prev=document.body.style.overflow;document.body.style.overflow='hidden';return ()=>{document.body.style.overflow=prev;};}},[inFlow]);
  useEffect(()=>{if(!inFlow&&ready)window.scrollTo(0,0);},[section,inFlow,ready]);
  useEffect(()=>{if(!inFlow)return;const onKey=(e)=>{if(e.key==='Escape')closeFlow();};window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);});
@@ -49,7 +56,7 @@ export default function Portal({variant,access}){
  const selectedPlan=plans.find(p=>p.id===plan);
  const shortfall=selectedPlan?Math.max(0,selectedPlan.price-a.balance):0;
  const button=(text,fn,extra={})=><button type="button" onClick={fn} {...extra}>{text}</button>;
- const primary=(text,fn)=>button(text,fn,{className:styles.primary});
+ const primary=(text,fn)=>button(text,fn,{className:styles.primary,'data-feedback':'advance'});
  const input=(label,value,onChange,props={})=><Field label={label}><input value={value} onChange={e=>onChange(e.target.value)} {...props}/></Field>;
  const choice=(label,value,values,onChange)=><Field label={label}><select value={value} onChange={e=>onChange(e.target.value)}>{values.map(x=><option key={typeof x==='string'?x:x.value} value={typeof x==='string'?x:x.value}>{typeof x==='string'?x:x.label}</option>)}</select></Field>;
  const status=(r)=>labelStatus[r.status];
@@ -111,7 +118,7 @@ export default function Portal({variant,access}){
      <p className={styles.demoHint}>Demo code: <b>123456</b>. No SMS was sent.</p>
      {input('Demo code',auth.code,code=>Auth({...auth,code}),{inputMode:'numeric',maxLength:6,autoComplete:'one-time-code'})}
     </>}
-    <button type="submit" className={styles.primary}>{auth.sent?'Verify and continue':password?'Sign in':'Get demo code'}<Icon name="Arrow" size={18}/></button>
+    <button type="submit" className={styles.primary} data-feedback="advance">{auth.sent?'Verify and continue':password?'Sign in':'Get demo code'}<Icon name="Arrow" size={18}/></button>
    </form>
    <div className={styles.accessLinks}>
     {auth.sent?button('Change number',()=>setAuthMode(auth.mode)):recovering?button('Back to sign in',()=>setAuthMode('One-time code')):!registering&&button('Recover access',()=>setAuthMode('Recover access'))}
@@ -131,36 +138,36 @@ export default function Portal({variant,access}){
   <div className={styles.dashboardContent}>
    <section className={styles.balanceBoard} aria-label="Service balance">
     <div className={styles.airtime}><div className={styles.servicePick}><Icon name="Account" size={16}/><span aria-hidden="true"><b>{a.name}</b><small>{fmtNumber(a.number)}</small></span><Icon name="Chevron" size={14}/>{servicePicker}</div><span>{prepaid?'Airtime balance':'Outstanding balance'}</span><strong>{money(a.balance)}</strong>
-     <button className={styles.primary} type="button" onClick={()=>prepaid?recharge():go('Billing')}><Icon name="Arrow" size={18}/>{prepaid?'Top up':'View bill'}</button>
+     <button className={styles.primary} type="button" data-feedback="topup" onClick={()=>prepaid?recharge():go('Billing')}><Icon name="Arrow" size={18}/>{prepaid?'Top up':'View bill'}</button>
     </div>
-    <button type="button" aria-label="View usage" className={styles.dataCard} onClick={()=>go('Usage')}><span>{prepaid?'Weekly Data':a.type}<Icon name="Arrow" size={16}/></span><strong>{a.usage.replace(' GB remaining','').replace(' remaining','')}<small> GB left</small></strong><span className={styles.meterBar} aria-hidden="true"><i/></span><small className={styles.dataFoot}>{prepaid?'Renews in 3 days':'View data breakdown'}{prepaid&&<span>5 GB total</span>}</small></button>
+    <button type="button" aria-label="View usage" data-feedback="usage" className={styles.dataCard} onClick={()=>go('Usage')}><span>{prepaid?'Weekly Data':a.type}<Icon name="Arrow" size={16}/></span><strong>{a.usage.replace(' GB remaining','').replace(' remaining','')}<small> GB left</small></strong><span className={styles.meterBar} aria-hidden="true"><i/></span><small className={styles.dataFoot}>{prepaid?'Renews in 3 days':'View data breakdown'}{prepaid&&<span>5 GB total</span>}</small></button>
    </section>
    <section className={styles.quick}><h2>Quick actions</h2><div>
-    <button type="button" onClick={goPlans}><Icon name="Plans"/>Buy data</button>
-    <button type="button" onClick={()=>recharge('voucher')}><Icon name="Voucher"/>Voucher</button>
-    <button type="button" onClick={()=>recharge('power')}><Icon name="Recharge"/>GetPawa</button>
+    <button type="button" data-feedback="plans" onClick={goPlans}><Icon name="Plans"/>Buy data</button>
+    <button type="button" data-feedback="voucher" onClick={()=>recharge('voucher')}><Icon name="Voucher"/>Voucher</button>
+    <button type="button" data-feedback="power" onClick={()=>recharge('power')}><Icon name="Recharge"/>GetPawa</button>
    </div></section>
    <section className={styles.recent}><div><h2>Activity</h2>{button('View all',()=>go('Activity'))}</div>{s.receipts.filter(r=>r.service===a.number).slice(0,2).length?s.receipts.filter(r=>r.service===a.number).slice(0,2).map(r=><button type="button" key={r.reference} onClick={()=>{go('Activity');Receipt(r);}}><span><b>{r.label}</b><small>{day(r.date)} · {r.method}</small></span><b>{money(r.total)}</b></button>):<p>Your transactions and receipts will appear here.</p>}</section>
   </div></>;
- const rechargePane=<section className={styles.card}><h2>{kind==='topup'?'Top up airtime':kindNames[kind]}</h2><p className={styles.screenHint}>{a.name} · {fmtNumber(a.number)}</p>{!returnPlan&&servicePicker}<div className={styles.rechargeTypes} aria-label="Recharge options">{Object.entries(kindNames).map(([k,v])=><button type="button" key={k} aria-pressed={kind===k} onClick={()=>{Kind(k);Form(k==='loan'?{...clean,amount:'3'}:k==='power'?{...clean,amount:'50'}:clean);ErrorText('');}}><Icon name={rechargeIcons[k]} size={17}/>{v}</button>)}</div>
- {kind==='topup'&&<div className={styles.presets}>{['5','10','20','50'].map(v=><button type="button" key={v} aria-pressed={form.amount===v} onClick={()=>setField('amount',v)}>{money(Number(v)*100)}</button>)}</div>}
+ const rechargePane=<section className={styles.card}><h2>{kind==='topup'?'Top up airtime':kindNames[kind]}</h2><p className={styles.screenHint}>{a.name} · {fmtNumber(a.number)}</p>{!returnPlan&&servicePicker}<div className={styles.rechargeTypes} aria-label="Recharge options">{Object.entries(kindNames).map(([k,v])=><button type="button" key={k} data-feedback={k} aria-pressed={kind===k} onClick={()=>{Kind(k);Form(k==='loan'?{...clean,amount:'3'}:k==='power'?{...clean,amount:'50'}:clean);ErrorText('');}}><Icon name={rechargeIcons[k]} size={17}/>{v}</button>)}</div>
+ {kind==='topup'&&<div className={styles.presets}>{['5','10','20','50'].map(v=><button type="button" key={v} data-feedback="amount" aria-pressed={form.amount===v} onClick={()=>setField('amount',v)}>{money(Number(v)*100)}</button>)}</div>}
  {kind==='voucher'?<><p>Sample voucher: 111122223333</p>{input('Voucher code',form.code,v=>setField('code',v),{inputMode:'numeric'})}</>:kind==='loan'?<>{choice('Advance amount',form.amount,['3','5','7','10'],v=>setField('amount',v))}<p>{money(Number(form.amount)*10)} fee; {money(Number(form.amount)*110)} total repayable.</p><label><input type="checkbox" checked={form.terms} onChange={e=>setField('terms',e.target.checked)}/> Accept repayment terms</label></>:input('Amount (K)',form.amount,v=>setField('amount',v),{inputMode:'decimal'})}
  {kind==='power'&&<><p>Sample meter: 12345678901</p>{input('Meter number',form.meter,v=>setField('meter',v),{inputMode:'numeric'})}</>}
  {kind==='transfer'&&input('Recipient number',form.recipient,v=>setField('recipient',v),{inputMode:'numeric'})}
  {['topup','power'].includes(kind)&&choice('Payment method',form.method,kind==='power'?['Card','BSP Pay','USSD']:['Card','BSP Pay'],v=>setField('method',v))}
- <div className={styles.flowActions}><button type="button" className={styles.primary} aria-label={kind==='power'?'Check meter':'Review transaction'} onClick={()=>start({...form,kind,returnPlan})}><span>{kind==='power'?'Check meter':kind==='topup'&&/^\d+(\.\d{1,2})?$/.test(form.amount)&&Number(form.amount)<=300?'Review '+money(Math.round(Number(form.amount)*100)):'Review transaction'}</span><Icon name="Arrow" size={18}/></button></div></section>;
- const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" aria-current={section===key||(key==='More'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?recharge('topup',section):key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
- return <main className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant}>
+ <div className={styles.flowActions}><button type="button" className={styles.primary} data-feedback="advance" aria-label={kind==='power'?'Check meter':'Review transaction'} onClick={()=>start({...form,kind,returnPlan})}><span>{kind==='power'?'Check meter':kind==='topup'&&/^\d+(\.\d{1,2})?$/.test(form.amount)&&Number(form.amount)<=300?'Review '+money(Math.round(Number(form.amount)*100)):'Review transaction'}</span><Icon name="Arrow" size={18}/></button></div></section>;
+ const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" data-feedback={label.toLowerCase()} aria-current={section===key||(key==='More'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?recharge('topup',section):key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
+ return <main onClickCapture={playControlFeedback} className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant}>
   <div className={styles.appFrame} data-signed-in={signedIn} inert={inFlow||undefined}>
    <nav className={styles.variants} aria-label="Dashboard concepts"><a aria-current={variant==='raggiana'?'page':undefined} href="/raggiana">Raggiana</a><a aria-current={variant==='wantok'?'page':undefined} href="/wantok">Wantok</a></nav>
    <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><img className={styles.brand} src="/concept-art/logo-light.svg" alt="Telikom"/></button><div>
-    {signedIn&&<><button type="button" aria-label="Notifications" onClick={()=>go('Notifications')}><Icon name="Bell" size={18}/></button><button className={styles.avatar} type="button" aria-label="Your services" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button></>}
+    {signedIn&&<><button type="button" aria-label="Notifications" data-feedback="notification" onClick={()=>go('Notifications')}><Icon name="Bell" size={18}/></button><button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button></>}
    </div></header>
    {signedIn&&mainNav}
    <div className={styles.appContent}>
    {!signedIn&&section!=='Help centre'?authPane:signedIn&&(section==='Overview'||section==='Recharge')?overview:
    <div className={styles.wrap} key={section}>
-    <div className={styles.innerTitle}>{section!=='Overview'&&<button type="button" aria-label="Back" onClick={()=>go(backTo)}><Icon name="Back"/></button>}<p className={styles.eyebrow}>{title} Self-Care</p></div>
+    <div className={styles.innerTitle}>{section!=='Overview'&&<button type="button" aria-label="Back" data-feedback="back" onClick={()=>go(backTo)}><Icon name="Back"/></button>}<p className={styles.eyebrow}>{title} Self-Care</p></div>
     {signedIn&&['Usage','Plans','Billing','Activity'].includes(section)&&<div className={styles.serviceBar}>{servicePicker}</div>}
     {!inFlow&&error&&<div role="alert" className={styles.error}>{error}</div>}{!inFlow&&notice&&<p role="status" className={styles.notice}>{notice}</p>}
     {!signedIn?help:<>
@@ -186,8 +193,8 @@ export default function Portal({variant,access}){
    </div>
   </div>
   {inFlow&&<div className={styles.scrim} onClick={(e)=>{if(e.target===e.currentTarget)closeFlow();}}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={receipt?'Transaction receipt':tx?'Review transaction':'Recharge'}>
-   <div className={styles.sheetArt}><RechargeArt variant={variant} kind={receipt?.kind??tx?.kind??kind}/><button type="button" aria-label={tx?'Back to details':'Close transaction'} onClick={closeFlow}><Icon name={tx?'Back':'Close'}/></button></div>
-   <div className={styles.sheetBody} id="transaction-content" tabIndex={-1} key={receipt?'receipt':tx?'review':'details'}>
+   <div className={styles.sheetArt}><RechargeArt variant={variant} kind={receipt?.kind??tx?.kind??kind}/><button type="button" aria-label={tx?'Back to details':'Close transaction'} data-feedback={tx?'back':'close'} onClick={closeFlow}><Icon name={tx?'Back':'Close'}/></button></div>
+   <div className={styles.sheetBody} data-motion-stage={receipt?'receipt':tx?'review':'details'} id="transaction-content" tabIndex={-1} key={receipt?'receipt':tx?'review':'details'}>
     <Steps step={receipt?2:tx?1:0}/>
     {error&&<p role="alert" className={styles.error}>{error}</p>}{notice&&<p role="status" className={styles.notice}>{notice}</p>}
     {reviewPane||receiptPane||rechargePane}

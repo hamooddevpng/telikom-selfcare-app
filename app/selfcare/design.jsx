@@ -24,20 +24,16 @@ const icons={
 export function Icon({name,size=20}){return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]||icons.Recharge}/></svg>}
 export const rechargeIcons={topup:'PhonePlus',voucher:'Voucher',loan:'Loan',power:'Meter',transfer:'Transfer'};
 export function RechargeArt({variant,kind}){
- const icon=Object.hasOwn(rechargeIcons,kind)?rechargeIcons[kind]:null;
- if(!icon)return <Artwork variant={variant}/>;
- return <>
-  <div className={styles.rechargeBackdrop}><Artwork variant={variant} decorativeOnly/></div>
-  <div key={kind} className={styles.rechargeGlyph} data-recharge-art={kind} aria-hidden="true">
-   <Icon name={icon} size={37}/>
-  </div>
- </>;
+ if(!Object.hasOwn(rechargeIcons,kind))return <Artwork variant={variant}/>;
+ return <div key={kind} className={styles.rechargePhoto} data-recharge-art={kind} aria-hidden="true">
+  <img src={'/recharge-art/'+kind+'.webp'} alt="" width={1100} height={365}/>
+ </div>;
 }
-export function Artwork({variant,decorativeOnly=false}){
+export function Artwork({variant}){
  return <div aria-hidden="true" className={styles.artwork} data-artwork={variant}>
   {variant==='wantok'?<picture><source media="(max-width:689px)" srcSet="/demo-art/mobile"/><img alt="" src="/demo-art/wide"/></picture>:<>
    <img className={styles.motifs} alt="" src="/concept-art/raggiana-motifs.svg"/>
-   {!decorativeOnly&&<img className={styles.birdArt} alt="" src="/concept-art/raggiana-bird.svg"/>}
+   <img className={styles.birdArt} alt="" src="/concept-art/raggiana-bird.svg"/>
   </>}
  </div>;
 }
