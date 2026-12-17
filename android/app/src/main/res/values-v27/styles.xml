@@ -1,0 +1,6 @@
+<resources>
+    <style name="AppTheme" parent="SelfCareBase">
+        <item name="android:navigationBarColor">#F0F8FF</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

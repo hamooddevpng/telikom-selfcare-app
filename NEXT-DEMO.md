@@ -8,6 +8,13 @@ On each release, open both deployed URLs, confirm the named dashboard and artwor
 
 The simulator never sends SMS, makes a payment, creates a real account, or issues a GetPawa token. Android sharing and dialer behavior are outside the browser demo. Login: sample numbers starting 700000, demo code 123456 or displayed password. My account → Test settings enables declines, pending, offline, and reset.
 
+## Android demo
+
+The fullscreen Android WebView lives in [android/](android/README.md). It uses
+the same deployed pages and demo data flows, with Android Back, retry, and
+receipt export handled in the wrapper. It is an installable demo, not a
+production app or an offline copy of the site.
+
 ## Interface regression check
 
 The two original concepts are the visual baseline. The application uses the

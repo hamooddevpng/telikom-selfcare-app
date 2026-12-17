@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Telikom Self-Care Demo</string>
+    <string name="load_error">Couldn’t open Self-Care</string>
+    <string name="try_connection">Check your internet connection, then try again.</string>
+    <string name="server_error">The demo is temporarily unavailable. Please try again.</string>
+    <string name="trust_error">A secure connection couldn’t be established.</string>
+    <string name="webview_error">Update Android System WebView or Chrome, then reopen the app.</string>
+    <string name="renderer_error">Self-Care stopped responding. Try loading it again.</string>
+    <string name="retry">Try again</string>
+    <string name="exit_title">Close the demo?</string>
+    <string name="exit">Close</string>
+    <string name="stay">Stay</string>
+    <string name="external_error">No app can open this link.</string>
+    <string name="receipt_saved">Receipt saved.</string>
+    <string name="receipt_error">Couldn’t save the receipt.</string>
+    <string name="reference_copied">Reference copied.</string>
+</resources>

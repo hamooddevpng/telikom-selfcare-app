@@ -4,6 +4,7 @@ import {seed,types,plans,money,link,unlink,review,confirm,planFunding} from './m
 import styles from './portal.module.css';
 import {playControlFeedback} from './motion.js';
 import {connectNavigation} from './navigation.js';
+import {sendAndroidReceipt} from './receipt-platform.mjs';
 import {Catalogue,CatalogueComparison} from './catalogue.jsx';
 import {categories as planCategories,initialFilters} from './website-catalogue.mjs';
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
@@ -105,8 +106,20 @@ export default function Portal({variant,access}){
  const choice=(label,value,values,onChange)=><Field label={label}><select value={value} onChange={e=>onChange(e.target.value)}>{values.map(x=><option key={typeof x==='string'?x:x.value} value={typeof x==='string'?x:x.value}>{typeof x==='string'?x:x.label}</option>)}</select></Field>;
  const status=(r)=>labelStatus[r.status];
  const info=(r)=>[r.label,r.reference,r.name+' · '+r.service,money(r.total),r.method,status(r),r.applied?'Applied in demo':'Not applied',day(r.date),r.recipient?'Recipient: '+r.recipient:'',r.meter?'Meter: '+r.meter:''].filter(Boolean).join('\n');
+ async function copyReference(){
+  const result=sendAndroidReceipt(window,{action:'copy',reference:receipt.reference});
+  if(result==='sent')return;
+  try{await navigator.clipboard.writeText(receipt.reference);Notice('Reference copied.');}
+  catch{ErrorText('Could not copy the reference. It is shown above.');}
+ }
+ function saveReceipt(){
+  const name=receipt.reference+'.txt',text=info(receipt);
+  const result=sendAndroidReceipt(window,{action:'save',name,text});
+  if(result==='browser')download(name,text);
+  if(result==='unavailable')ErrorText('Update Android System WebView or Chrome to save a receipt.');
+ }
  const receiptPane=receipt&&<section className={styles.card}><div className={styles.receiptHead} data-status={receipt.status}><Icon name={receipt.applied?'Check':receipt.status==='pending'?'Activity':'Close'}/><span>{status(receipt)}</span></div><h2>{receipt.label} receipt</h2><p className={styles.checkoutTotal}>{money(receipt.total)}</p><dl><dt>Reference</dt><dd>{receipt.reference}</dd><dt>Service</dt><dd>{receipt.name} · {receipt.service}</dd><dt>Date</dt><dd>{day(receipt.date)}</dd><dt>Total</dt><dd>{money(receipt.total)}</dd>{receipt.details&&<><dt>Includes</dt><dd>{receipt.details}</dd></>}<dt>Payment method</dt><dd>{receipt.method}</dd><dt>Payment status</dt><dd>{status(receipt)}</dd><dt>Service status</dt><dd>{receipt.applied?'Applied in demo':'Not applied'}</dd>{receipt.meter&&<><dt>Meter</dt><dd>{receipt.meter} · No token issued</dd></>}{receipt.recipient&&<><dt>Recipient</dt><dd>{receipt.recipient}</dd></>}{!!receipt.repaid&&<><dt>Loan repayment</dt><dd>{money(receipt.repaid)} repaid; {money(receipt.credited)} added</dd></>}</dl>
- <div className={styles.actions}>{button('Copy reference',async()=>{try{await navigator.clipboard.writeText(receipt.reference);Notice('Reference copied.');}catch{ErrorText('Could not copy the reference.');}})}{button('Save receipt',()=>download(receipt.reference+'.txt',info(receipt)))}{receipt.status==='declined'&&receipt.kind!=='bill'&&primary('Review retry',()=>openView({...view,tx:receipt,receipt:null,outcome:'completed'},{replace:true}))}{receipt.status==='pending'&&button('Find in Activity',()=>go('Activity',{scope:'All services',filter:'Pending'}))}{receipt.applied&&receipt.returnPlan&&primary('Return to selected plan',doneWithReceipt)}{button('Done',doneWithReceipt)}</div></section>;
+ <div className={styles.actions}>{button('Copy reference',copyReference)}{button('Save receipt',saveReceipt)}{receipt.status==='declined'&&receipt.kind!=='bill'&&primary('Review retry',()=>openView({...view,tx:receipt,receipt:null,outcome:'completed'},{replace:true}))}{receipt.status==='pending'&&button('Find in Activity',()=>go('Activity',{scope:'All services',filter:'Pending'}))}{receipt.applied&&receipt.returnPlan&&primary('Return to selected plan',doneWithReceipt)}{button('Done',doneWithReceipt)}</div></section>;
  const reviewPane=tx&&<section className={styles.card}><h2>Review {tx.label}</h2><p className={styles.checkoutTotal}>{money(tx.total)}</p><dl><dt>Service</dt><dd>{tx.name} · {tx.service}</dd><dt>Payment method</dt><dd>{tx.method}</dd><dt>Amount</dt><dd>{money(tx.amount)}</dd>{!!tx.fee&&<><dt>Fee</dt><dd>{money(tx.fee)}</dd></>}{tx.details&&<><dt>Includes</dt><dd>{tx.details}</dd></>}{tx.recipient&&<><dt>Recipient</dt><dd>{tx.recipient}</dd></>}{tx.meter&&<><dt>Meter</dt><dd>{tx.meter}</dd></>}<dt>{tx.kind==='loan'?'Total repayable':'Total'}</dt><dd>{money(tx.total)}</dd></dl>
  <small className={styles.demoBadge}>Demo · No charge</small>{s.test&&choice('Simulated outcome',outcome,[{value:'completed',label:'Completed'},{value:'declined',label:'Declined'},{value:'pending',label:'Pending'}],Outcome)}
  {s.offline&&button('Offline settings',()=>go('My account'))}<div className={styles.flowActions}>{primary('Confirm transaction',complete)}{button('Back to edit',back)}</div></section>;
@@ -226,7 +239,7 @@ export default function Portal({variant,access}){
  return <main onClickCapture={playControlFeedback} className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant}>
   <div className={styles.appFrame} data-signed-in={signedIn} inert={overlay||undefined}>
    <nav className={styles.variants} aria-label="Dashboard concepts"><a aria-current={variant==='raggiana'?'page':undefined} href="/raggiana">Raggiana</a><a aria-current={variant==='wantok'?'page':undefined} href="/wantok">Wantok</a></nav>
-   <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><img className={styles.brand} src="/concept-art/logo-light.svg" alt="Telikom"/></button><div>
+   <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><picture><source media="(prefers-reduced-motion: reduce)" srcSet="/concept-art/logo-light.svg"/><img className={styles.brand} src="/concept-art/logo-light-animated.svg" alt="Telikom"/></picture></button><div>
     {signedIn&&<button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button>}
    </div></header>
    {signedIn&&mainNav}

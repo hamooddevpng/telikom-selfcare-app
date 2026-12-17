@@ -1,0 +1,10 @@
+<resources>
+    <style name="SelfCareBase" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#0066CC</item>
+        <item name="android:windowBackground">#F0F8FF</item>
+        <item name="android:statusBarColor">#F0F8FF</item>
+        <item name="android:navigationBarColor">#003B80</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="AppTheme" parent="SelfCareBase" />
+</resources>
