@@ -287,3 +287,18 @@
 
 /* Curved artwork and animated accents must not add a horizontal scrollbar. */
 .shell{overflow-x:clip}
+
+/* Recharge is a page under the app shell, not a sheet over its navigation. */
+.rechargePage{min-width:0;max-width:860px;margin:0 auto;padding:16px var(--edge) 6px}
+.rechargePage .sheetArt{height:clamp(136px,23vw,194px);border-radius:16px 16px 0 0}
+.rechargePage .sheetArt>button{left:12px;right:auto;top:10px;background:#0b3c71;color:#fff;border:1px solid #aedcff7a}
+.rechargePage .sheetArt .rechargeIllustration{inset:0}
+.rechargePage .sheetArt .rechargeIllustration [data-motion-scene]{transform-origin:center}
+.rechargePage .sheetBody{overflow:visible;padding:15px 17px 19px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--paper)}
+.rechargePage .flowActions{position:static;box-shadow:none}
+.rechargePage .steps{margin-bottom:15px}
+.rechargePage .steps li{font-size:12px}
+.rechargePage .rechargeTypes button{min-height:48px}
+.rechargePage .card{max-width:640px;margin-inline:auto}
+.rechargePage .sheetArt .rechargeIllustration>div{padding-top:38px}
+@media(min-width:960px){.rechargePage{padding-block:0 12px}.rechargePage .sheetBody{padding:19px 26px 24px}.rechargePage .sheetArt .rechargeIllustration>div{padding-top:28px}}

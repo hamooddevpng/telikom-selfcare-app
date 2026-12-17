@@ -17,25 +17,31 @@
 .resultLine{font-size:13px;color:var(--dim);min-height:43px;margin-bottom:3px}
 .textButton{background:none;color:var(--blue);border:0;padding-right:0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
-.catalogue .card{display:flex;flex-direction:column;min-width:0;text-align:start;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 16px #10284a13}
+.catalogue .card{font-family:"Gibson","Canada Type Gibson",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;min-width:0;text-align:start;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 16px #10284a13}
 .art{position:relative;isolation:isolate;width:100%;aspect-ratio:1.96;background:#fff;overflow:hidden;min-height:133px}
 .ink,.curve,.foil{position:absolute;pointer-events:none}
 .ink{inset:0;background:var(--card-ink);clip-path:ellipse(76% 104% at 0% 0%)}
 .curve{left:calc(-47% + var(--curve)*3%);top:calc(-57% + var(--curve)*4%);height:calc(152% - var(--curve)*7%);width:calc(137% - var(--curve)*5%);border-radius:50%;border:1px solid #fff4}
 .artHeading,.price,.seal,.logo,.cardMeta{position:absolute}
 .artHeading{top:13%;left:5.5%;max-width:56%;color:var(--card-fg)}
-.artHeading strong{display:block;text-transform:uppercase;font-size:clamp(18px,5vw,24px);font-weight:850;line-height:.95;letter-spacing:-.04em}
-.artHeading span{display:block;text-transform:uppercase;margin-top:6px;font-size:10px;font-weight:680;line-height:1.15}
-.price{right:5.5%;top:9%;white-space:nowrap;font-size:clamp(35px,12vw,49px);font-weight:850;line-height:.88;font-style:italic;letter-spacing:-.065em;color:var(--price-ink)}
-.price small{display:inline-block;margin-right:3px;font-size:12px;font-style:normal;line-height:1;vertical-align:top;letter-spacing:0;padding-top:5px}
+.artHeading strong{display:block;text-transform:uppercase;font-size:24px;font-weight:900;line-height:1;letter-spacing:-.026em}
+.artHeading span{display:block;text-transform:uppercase;margin-top:6px;font-size:9px;font-weight:500;line-height:1.24;letter-spacing:.045em}
+.artHeading[data-title-size=medium] strong{font-size:18px}
+.artHeading[data-title-size=small] strong{font-size:14px}
+.price{display:flex;align-items:flex-start;justify-content:flex-end;gap:4px;white-space:nowrap;right:5.5%;top:8%;color:var(--price-ink);background:#fff;border-radius:7px;padding:2px 3px 1px 4px}
+.price>span{font-size:47px;font-style:italic;font-weight:900;line-height:.87;letter-spacing:-.048em;font-variant-numeric:lining-nums;padding-right:3px}
+.price[data-price-digits="2"]>span{font-size:43px}
+.price[data-price-digits="3"]>span{font-size:39px}
+.price small{font-size:12px;font-style:normal;font-weight:900;line-height:1;margin-top:8px;letter-spacing:0}
+.price[data-price-digits="3"] small{padding:2px 3px;background:#fff;border-radius:3px}
 .seal{right:5%;top:47%;width:28%;height:auto;object-fit:contain}
 .logo{right:4.5%;bottom:5%;width:30%;max-height:21%;object-fit:contain}
-.cardMeta{left:5.5%;bottom:10%;max-width:53%;padding:4px 6px;border-radius:5px;background:#001839b8;color:#fff;font-size:10px;line-height:1.2;font-weight:750}
+.cardMeta{left:5.5%;bottom:10%;max-width:53%;padding:4px 6px;border-radius:5px;background:#001839b8;color:#fff;font-size:10px;line-height:1.25;font-weight:800;text-transform:uppercase;letter-spacing:.045em}
 .cardAction{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:43px;padding:8px 12px;color:var(--blue);font-size:13px;font-weight:760}
 .empty{display:grid;place-items:center;min-height:130px;border:1px dashed var(--line);border-radius:15px;color:var(--dim);background:var(--paper);padding:18px}
 .empty p{margin:4px}
 @media(min-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1250px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.artHeading strong{font-size:20px}.price{font-size:43px}}
+@media(min-width:1250px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.artHeading strong{font-size:28px}.artHeading[data-title-size=medium] strong{font-size:21px}.artHeading[data-title-size=small] strong{font-size:17px}.artHeading span{font-size:10px}.price>span{font-size:56px}.price[data-price-digits="2"]>span{font-size:52px}.price[data-price-digits="3"]>span{font-size:47px}.price small{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){
  .card{animation:deal .36s cubic-bezier(.18,.8,.34,1) both;animation-delay:calc(var(--deal)*22ms)}
  .foil{inset:0;background:linear-gradient(105deg,transparent 28%,#fff4 50%,transparent 59%);transform:translateX(-120%);opacity:0}
@@ -57,3 +63,72 @@
 .compareGrid>article>div{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .compareCheck{display:flex;gap:7px;align-items:center;min-height:44px;padding-left:6px;color:var(--blue);font-size:13px;font-weight:700}
 .compareCheck input{width:17px;height:17px;accent-color:#0066cc}
+
+/* A compact, card-first catalogue. Advanced controls stay behind one button. */
+.masthead{position:relative;isolation:isolate;display:grid;gap:10px;align-items:center;padding:12px;border:1px solid #2a6da5;border-radius:16px;background:linear-gradient(115deg,#06366e,#0c5592 68%,#116ca7);color:#fff;margin-bottom:13px}
+.masthead::before,.masthead::after{content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;border-radius:inherit}
+.masthead::before{background:radial-gradient(ellipse 43% 120% at 80% -24%,#6bb9ee66,transparent 82%),radial-gradient(ellipse 34% 98% at 80% -20%,transparent 70%,#bfe7ff33 72%,transparent 74%),radial-gradient(ellipse 31% 120% at 82% -20%,transparent 70%,#bfe7ff24 72%,transparent 74%)}
+.masthead::after{background:radial-gradient(#c7e8ff36 .9px,transparent 1px);background-size:19px 19px;mask-image:linear-gradient(100deg,transparent 22%,#000 83%)}
+.titleRow{display:flex;align-items:center;gap:8px;min-width:0}
+.titleRow h2,.comparisonTitle h2{margin:0;font-size:clamp(25px,6.5vw,37px);letter-spacing:-.038em;line-height:1.06}
+.mastBack,.mastLink{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid #c6e6ff68;border-radius:10px;background:#052b6480;color:#fff}
+.mastBack{width:40px;flex:none}
+.mastLink{margin-left:auto;padding:0 8px;font-size:12px;font-weight:760;white-space:nowrap}
+.serviceInMast{min-width:0}
+.serviceInMast>label{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px}
+.serviceInMast>label>span{font-size:11px;font-weight:740;color:#e4f4ff}
+.masthead .serviceInMast select{background:#f6fbff;color:#122642;min-width:0;min-height:38px;max-width:100%;padding:6px 9px;border-color:#a5cbea;font-size:13px}
+.searchRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
+.searchRow .search{min-width:0}
+.filterButton,.compareEntry{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:44px;padding:0 9px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--blue);font-size:13px;font-weight:760;white-space:nowrap}
+.filterButton[aria-expanded=true]{background:var(--ice);border-color:var(--blue)}
+.filterButton small{display:grid;place-items:center;min-width:17px;height:17px;padding:1px 3px;border-radius:50%;color:white;background:#0066cc;font-size:10px}
+.countActions{display:flex;align-items:center;gap:8px}
+.compareEntry{border:0;background:transparent}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px 4px 7px;margin:6px -4px 2px}
+.chips button{flex:none;min-height:37px}
+.filters{padding:9px;background:var(--ice);border:1px solid var(--line);border-radius:12px;margin:6px 0}
+.resultLine{min-height:38px;margin-bottom:4px}
+.compareTray{position:sticky;z-index:3;top:6px;display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:6px 8px;margin:6px 0 10px;border-radius:11px;background:var(--ice);border:1px solid var(--line);box-shadow:0 4px 12px #00274d1b}
+.compareTray>span{font-size:12px;font-weight:760;margin-right:auto}
+.trayExit,.trayPrimary{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border:0;border-radius:9px;font-size:12px;font-weight:780}
+.trayExit{color:var(--blue);background:transparent}
+.shell .trayPrimary,.catalogue .trayPrimary{color:#fff;background:#0066cc}
+.catalogue .trayPrimary:disabled{background:var(--soft);color:var(--dim);cursor:default}
+.comparisonTitle{display:flex;gap:10px;align-items:center;color:var(--blue);margin:14px 0}
+.comparisonGrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(73%,205px),1fr);overflow-x:auto;gap:9px;padding:2px 2px 8px}
+.comparisonGrid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compareColumn{overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--paper);min-width:0}
+.compareColumn .art{min-height:100px}
+.compareColumn .artHeading strong{font-size:13px}
+.compareColumn .artHeading span{font-size:8px}
+.compareColumn .price>span{font-size:31px}
+.compareColumn .price>small{font-size:9px}
+.compareColumn .cardMeta,.compareColumn .seal{display:none}
+.compareColumn .logo{width:32%;max-height:30%}
+.compareBody{padding:9px}
+.compareBody h3{font-size:14px;margin:0;line-height:1.2}
+.compareBody dl{grid-template-columns:1fr;padding:7px 8px;gap:3px;font-size:12px}
+.compareBody dt,.compareBody dd{font-size:11.5px;line-height:1.25}
+.compareBody dt:not(:first-child){margin-top:3px}
+.compareBody .trayPrimary{width:100%;margin-top:2px}
+.compareBody .textButton{padding:3px 6px;min-height:37px}
+@media(min-width:760px){
+ .masthead{grid-template-columns:minmax(0,1fr) minmax(270px,38%);padding:15px 18px}
+ .mastLink{margin-left:6px;padding-inline:12px}
+ .comparisonGrid{grid-auto-columns:minmax(215px,1fr);gap:12px}
+ .compareColumn .artHeading strong{font-size:20px}
+ .compareColumn .price>span{font-size:43px}
+ .compareBody{padding:13px}
+ .compareBody dl{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+ .compareBody dt:not(:first-child){margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .masthead{animation:deck-header .34s cubic-bezier(.2,.78,.29,1) both}
+ .filters{animation:deck-header .23s ease-out both}
+ .compareTray,.comparisonTitle{animation:deck-header .23s ease-out both}
+ .compareColumn{animation:deal .34s cubic-bezier(.18,.8,.34,1) both}
+ .compareColumn:nth-child(2){animation-delay:44ms}
+ .compareColumn:nth-child(3){animation-delay:77ms}
+ @keyframes deck-header{from{opacity:.78;transform:translateY(5px)}to{opacity:1;transform:none}}
+}

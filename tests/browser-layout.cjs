@@ -16,7 +16,7 @@ const variants=['raggiana','wantok'];
     const show=loc=>loc.waitFor({state:'visible',timeout:7000});
     const artwork=()=>page.locator('[data-artwork] img').evaluateAll(nodes=>nodes.every(i=>i.complete&&i.naturalWidth>0));
     const text=txt=>page.getByText(txt,{exact:true});
-    const dialog=()=>page.getByRole('dialog');
+    const dialog=()=>page.getByRole('dialog').or(page.getByRole('region',{name:/^(Recharge|Review transaction|Transaction receipt)$/}));
     await page.goto(base+'/'+variant,{waitUntil:'networkidle'});
     await show(page.getByRole('heading',{name:variant==='wantok'?'Wantok':'Raggiana',exact:true}));
     assert.equal(await artwork(),true,variant+' artwork loaded');
@@ -48,10 +48,11 @@ const variants=['raggiana','wantok'];
     }
     assert.equal(drawn.size,5,'all five services have distinct vector illustrations');
     await button('Top up',dialog()).click();
-    if(width>=1024){
-     const d=await dialog().boundingBox();
-     assert.ok(Math.abs(d.y+d.height/2-page.viewportSize().height/2)<30,'desktop checkout is centered');
-    }
+    assert.equal(await page.getByRole('dialog',{name:'Recharge',exact:true}).count(),0,'Recharge is a page, not a modal');
+    assert.ok(await nav('Home').evaluate(el=>{
+     const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+     return hit===el||el.contains(hit);
+    }),'site navigation is not covered by the Recharge page');
     await button('K5.00',dialog()).click();
     if(process.env.SCREEN_OUT&&(width===390||width===1440))await page.screenshot({path:process.env.SCREEN_OUT+'/'+variant+'-'+width+'-top-up.png'});
     await button('Review transaction',dialog()).click();await show(dialog().getByRole('heading',{name:'Review Airtime top-up',exact:true}));

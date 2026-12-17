@@ -14,63 +14,90 @@ const palette={
 function CardArt({offer,isAirtime}){
  const v=offer.price/100;
  const [ink,fg,priceInk]=palette[v]??['#1459a8','#fff','#1459a8'];
+ const title=isAirtime?'RaitKad':categories[offer.category];
+ const titleSize=title.length>16?'small':title.length>10?'medium':'large';
+ const priceDigits=String(v).replace(/\D/g,'').length;
  return <div className={styles.art} aria-hidden="true" style={{'--card-ink':ink,'--card-fg':fg,'--price-ink':priceInk}}>
   <div className={styles.ink}/>
   {[0,1,2,3,4].map(i=><div className={styles.curve} style={{'--curve':i}} key={i}/>)}
-  <div className={styles.artHeading}><strong>{isAirtime?'RAITKAD':categories[offer.category]}</strong><span>{isAirtime?'PREPAID':offer.name}</span></div>
-  <div className={styles.price}><small>K</small>{v}</div>
+  <div className={styles.artHeading} data-title-size={titleSize}><strong>{title}</strong><span>{isAirtime?'PREPAID':offer.name}</span></div>
+  <div className={styles.price} data-price-digits={priceDigits}><small>K</small><span>{v}</span></div>
   <img className={styles.seal} src="/catalogue-art/png-owned.png" alt="" width="211" height="86" loading="lazy"/>
   <img className={styles.logo} src="/catalogue-art/telikom-logo.svg" alt="" loading="lazy"/>
-  <div className={styles.cardMeta}>{[isAirtime?'Airtime':offer.data,offer.validity].filter(Boolean).join(' · ')||'Plan details'}</div>
+  <div className={styles.cardMeta}>{[isAirtime?'Airtime':offer.data,offer.validity].filter(Boolean).join(' · ').replace(/(\d)\s*(GB|MB)\b/gi,'$1 $2')||'Plan details'}</div>
   <span className={styles.foil}/>
  </div>;
 }
 
-export function Catalogue({airtime=false,filters,setFilter,onChoose,onAirtime}){
- const [comparing,Comparing]=useState(false),[selected,Selected]=useState([]);
+export function Catalogue({
+ airtime=false,filters,setFilter,onChoose,onAirtime,service,onBack,
+ comparing,onCompareMode,selected,onToggle,onComparison,filtersOpen,onFilters,
+}){
  const entries=airtime?airtimeCards:websitePlans;
- const picks=entries.filter(offer=>selected.includes(offer.id));
- const toggle=id=>Selected(prev=>prev.includes(id)?prev.filter(k=>k!==id):prev.length<3?[...prev,id]:prev);
  const type=airtime?'airtime':'plan';
  const available=[...new Set(entries.flatMap(p=>p.validity?[p.validity]:[]))]
   .sort((x,y)=>(parseInt(x)||999)-(parseInt(y)||999));
  const shown=visibleOffers(entries,filters);
  const clear=()=>Object.entries(initialFilters).forEach(([k,v])=>setFilter(k,v));
  const filtered=Object.entries(initialFilters).some(([k,v])=>filters[k]!==v);
- const showFilters=!airtime;
+ const filterCount=['validity','maxPrice','sort'].filter(k=>filters[k]!==initialFilters[k]).length;
  return <section className={styles.catalogue} aria-label={airtime?'RaitKad recharge catalogue':'Telikom plan catalogue'}>
-  <div className={styles.heading}>
-   <h2>{airtime?'Airtime cards':'Plans'}</h2>
-   <div className={styles.headingActions}>
-    {!airtime&&<button className={styles.secondary} type="button" onClick={onAirtime}><Icon name="Voucher" size={17}/>Airtime cards</button>}
-    <button className={styles.secondary} type="button" aria-pressed={comparing} onClick={()=>{Comparing(!comparing);if(comparing)Selected([]);}}><Icon name="Transfer" size={17}/>{comparing?'Exit compare':'Compare'}</button>
+  <header className={styles.masthead}>
+   <div className={styles.titleRow}>
+    <button className={styles.mastBack} type="button" aria-label="Back" data-feedback="back" onClick={onBack}><Icon name="Back" size={18}/></button>
+    <h2>{airtime?'Airtime cards':'Plans'}</h2>
+    {!airtime&&<button className={styles.mastLink} type="button" onClick={onAirtime}><Icon name="Voucher" size={16}/>Airtime cards</button>}
    </div>
+   <div className={styles.serviceInMast}>{service}</div>
+  </header>
+  <div className={styles.searchRow}>
+   <label className={styles.search}><Icon name="Search" size={19}/><input type="search" aria-label={airtime?'Search airtime cards':'Search plans'} placeholder={airtime?'Search cards':'Search plans or data'} value={filters.query} onChange={e=>setFilter('query',e.target.value)}/></label>
+   <button type="button" className={styles.filterButton} aria-label="Filters" aria-expanded={filtersOpen} aria-controls="catalogue-filters" onClick={onFilters}><Icon name="Filter" size={17}/>Filters{filterCount>0&&<small aria-hidden="true">{filterCount}</small>}</button>
   </div>
-  <label className={styles.search}><Icon name="Search" size={19}/><input type="search" aria-label={airtime?'Search airtime cards':'Search plans'} placeholder={airtime?'Search by amount or validity':'Search by name, data or price'} value={filters.query} onChange={e=>setFilter('query',e.target.value)}/></label>
-  {showFilters&&<div className={styles.chips} aria-label="Plan categories">
+  {!airtime&&<div className={styles.chips} aria-label="Plan categories">
    {[['all','All plans'],...Object.entries(categories)].map(([key,label])=><button type="button" key={key} aria-pressed={filters.category===key} onClick={()=>setFilter('category',key)}>{label}</button>)}
   </div>}
-  <div className={styles.filters}>
+  {filtersOpen&&<div className={styles.filters} id="catalogue-filters">
    <label><span>Validity</span><select aria-label="Validity" value={filters.validity} onChange={e=>setFilter('validity',e.target.value)}><option value="Any">Any validity</option>{available.map(v=><option key={v}>{v}</option>)}</select></label>
-   {showFilters&&<label><span>Price</span><select aria-label="Price" value={filters.maxPrice} onChange={e=>setFilter('maxPrice',e.target.value)}>{['Any','Up to K5','Up to K20','Up to K50','Up to K100'].map(v=><option key={v} value={v}>{v==='Any'?'Any price':v}</option>)}</select></label>}
+   {!airtime&&<label><span>Price</span><select aria-label="Price" value={filters.maxPrice} onChange={e=>setFilter('maxPrice',e.target.value)}>{['Any','Up to K5','Up to K20','Up to K50','Up to K100'].map(v=><option key={v} value={v}>{v==='Any'?'Any price':v}</option>)}</select></label>}
    <label><span>Sort</span><select aria-label="Sort" value={filters.sort} onChange={e=>setFilter('sort',e.target.value)}>{['Featured','Price: low to high','Price: high to low'].map(v=><option key={v}>{v}</option>)}</select></label>
+  </div>}
+  <div className={styles.resultLine}><span role="status">{shown.length} {airtime?'airtime card':'plan'}{shown.length===1?'':'s'}</span>
+   <div className={styles.countActions}>
+    {filtered&&<button className={styles.textButton} type="button" onClick={clear}>Clear filters</button>}
+    {!comparing&&<button className={styles.compareEntry} type="button" onClick={onCompareMode}><Icon name="Transfer" size={16}/>Compare</button>}
+   </div>
   </div>
-  <div className={styles.resultLine}><span role="status">{shown.length} {airtime?'airtime card':'plan'}{shown.length===1?'':'s'}</span>{filtered&&<button className={styles.textButton} type="button" onClick={clear}>Clear filters</button>}</div>
-  {comparing&&<div className={styles.compare} aria-label="Selected for comparison">
-   <div className={styles.compareHeader}><strong>Compare {airtime?'airtime cards':'plans'}</strong><span role="status">{picks.length} of 3 selected</span></div>
-   {picks.length===0?<p>Select up to 3 cards.</p>:
-    <div className={styles.compareGrid}>{picks.map(p=><article key={p.id}>
-     <b>{p.name}</b><span>{money(p.price)}</span>
-     <span>{[p.data,p.validity].filter(Boolean).join(' · ')||'See plan details'}</span>
-     <div><button className={styles.textButton} type="button" aria-label={'Remove '+p.name+' from comparison'} onClick={()=>toggle(p.id)}>Remove</button>
-     <button className={styles.secondary} type="button" aria-label={'Choose '+p.name} onClick={()=>onChoose(p)}>Choose</button></div>
-    </article>)}</div>}
+  {comparing&&<div className={styles.compareTray} aria-label="Selected for comparison">
+   <span role="status">{selected.length} of 3 selected</span>
+   <button className={styles.trayExit} type="button" onClick={onCompareMode}>Exit compare</button>
+   <button className={styles.trayPrimary} type="button" disabled={selected.length<2} onClick={onComparison}>Compare selected<Icon name="Arrow" size={16}/></button>
   </div>}
   {shown.length?<div className={styles.grid}>
    {shown.map((offer,index)=><div className={styles.cardSlot} key={offer.id}><button type="button" className={styles.card} style={{'--deal':Math.min(index,6)}} data-catalogue-card={type} data-feedback={airtime?'topup':'plans'} aria-label={airtime?offer.name:offer.name+' · '+money(offer.price)} onClick={()=>onChoose(offer)}>
     <CardArt offer={offer} isAirtime={airtime}/>
     <span className={styles.cardAction}>{airtime?'Top up K'+offer.amount:'View plan'} <Icon name="Arrow" size={17}/></span>
-   </button>{comparing&&<label className={styles.compareCheck}><input type="checkbox" checked={selected.includes(offer.id)} aria-label={'Compare '+offer.name+' '+money(offer.price)} onChange={()=>toggle(offer.id)} disabled={selected.length>=3&&!selected.includes(offer.id)}/> Compare</label>}</div>)}
+   </button>{comparing&&<label className={styles.compareCheck}><input type="checkbox" checked={selected.includes(offer.id)} aria-label={'Compare '+offer.name+' '+money(offer.price)} onChange={()=>onToggle(offer.id)} disabled={selected.length>=3&&!selected.includes(offer.id)}/> Compare</label>}</div>)}
   </div>:<div className={styles.empty}><Icon name="Search" size={26}/><p>{airtime?'No airtime cards match.':'No plans match.'}</p></div>}
+ </section>;
+}
+
+export function CatalogueComparison({airtime,selected,onChoose,onRemove}){
+ const entries=airtime?airtimeCards:websitePlans;
+ const picks=selected.flatMap(id=>entries.find(p=>p.id===id)||[]);
+ return <section className={styles.catalogue} aria-label="Card comparison">
+  <div className={styles.comparisonTitle}><Icon name="Transfer" size={24}/><h2>{airtime?'Compare airtime cards':'Compare plans'}</h2></div>
+  <div className={styles.comparisonGrid} data-count={picks.length}>
+   {picks.map(offer=><article className={styles.compareColumn} key={offer.id}>
+    <CardArt offer={offer} isAirtime={airtime}/>
+    <div className={styles.compareBody}>
+     <h3>{offer.name}</h3>
+     <dl><dt>Price</dt><dd>{money(offer.price)}</dd><dt>{airtime?'Type':'Includes'}</dt><dd>{offer.data||'Not listed'}</dd><dt>Validity</dt><dd>{offer.validity||'Not listed'}</dd></dl>
+     <button className={styles.trayPrimary} type="button" aria-label={'Choose '+offer.name} onClick={()=>onChoose(offer)}>{airtime?'Top up':'Choose plan'} <Icon name="Arrow" size={16}/></button>
+     <button className={styles.textButton} type="button" aria-label={'Remove '+offer.name+' from comparison'} onClick={()=>onRemove(offer.id)}>Remove</button>
+    </div>
+   </article>)}
+  </div>
+  {picks.length===0&&<p className={styles.empty}>No cards selected.</p>}
  </section>;
 }

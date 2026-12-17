@@ -13,8 +13,7 @@ The simulator never sends SMS, makes a payment, creates a real account, or issue
 The two original concepts are the visual baseline. The application uses the
 same Telikom logo, Instrument Sans, reference artwork, balance cards and blue
 sheets. Phone uses fixed bottom navigation; desktop uses a left sidebar and a
-wide dashboard with balance and quick actions side by side. Recharge is a
-three-step bottom sheet on phone and a centered dialog on desktop. The five
+wide dashboard with balance and quick actions side by side. Recharge is a standalone three-step page on phone and desktop, with its app navigation visible. The five
 Recharge options use full-bleed vector artwork and glyphs. The selected
 service illustration stays with the transaction through Review and Receipt.
 
@@ -64,3 +63,17 @@ From an airtime card, choose its preset top-up amount. From a bundle, review
 the selected service and airtime price. If balance is short, recharge the
 shortfall and return to the selected bundle. Both are simulated, and Back
 preserves the catalogue filters. Browser coverage: `node tests/browser-catalogue.cjs`.
+
+The card faces use the website's declared Gibson/system fallback stack, its
+responsive denomination hierarchy, and a solid number panel for contrast.
+No new font binary is bundled. Compare opens its own view; both in-app and
+browser Back restore the prior view with the same picks and filters.
+Regression checks: `node tests/browser-card-type.cjs` and
+`node tests/browser-compare-back.cjs`.
+
+Recharge is reachable at `/wantok?screen=recharge` or `/raggiana?screen=recharge`.
+The tab restores its current view, catalogue filters, selected comparison and
+sample checkout on refresh. Submitted reviews restore as receipts, not as
+confirmable payments; arbitrary voucher, meter and recipient numbers and
+authentication credentials are not copied into the tab history. Regression
+check: `node tests/browser-refresh.cjs`.

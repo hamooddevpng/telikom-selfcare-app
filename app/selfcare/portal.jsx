@@ -4,7 +4,7 @@ import {seed,types,plans,money,link,unlink,review,confirm,planFunding} from './m
 import styles from './portal.module.css';
 import {playControlFeedback} from './motion.js';
 import {connectNavigation} from './navigation.js';
-import {Catalogue} from './catalogue.jsx';
+import {Catalogue,CatalogueComparison} from './catalogue.jsx';
 import {categories as planCategories,initialFilters} from './website-catalogue.mjs';
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
 const primaryNav=[['Overview','Home'],['Recharge','Recharge'],['Plans','Plans'],['Activity','Activity'],['More','More']];
@@ -21,6 +21,21 @@ const questions=[
  ['How do I recharge or buy a bundle?','Open Recharge to add airtime, or Plans to buy a bundle using your prepaid balance.']
 ];
 const day=(iso)=>iso.slice(0,10);
+const demoStorageKey='telikom-sample-v1';
+function storedDemo(){
+ try{const data=JSON.parse(localStorage.getItem(demoStorageKey)??'null');if(data?.services?.length&&data.profile)return data;}catch{}
+ return seed();
+}
+function saveDemo(data){try{localStorage.setItem(demoStorageKey,JSON.stringify(data));}catch{}}
+function restoreDemoView(view){
+ const data=storedDemo();
+ const receipt=view.receipt?data.receipts.find(r=>r.reference===view.receipt.reference&&r.date===view.receipt.date)??null:null;
+ let tx=null;
+ if(view.tx&&!receipt){
+  try{const proposal=review(data,{...view.tx,amount:String(view.tx.amount/100)});if(!proposal.shortfall)tx=proposal;}catch{}
+ }
+ return {...view,receipt,tx};
+}
 const labelStatus={completed:'Completed',declined:'Declined · No charge',pending:'Awaiting confirmation'};
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function Field({label,children}){return <label className={styles.field}><span>{label}</span>{children}</label>}
@@ -30,24 +45,25 @@ export default function Portal({variant,access}){
  const navigation=useRef(null), scrollRestore=useRef(0);
  const [kind,Kind]=useState('topup'),[form,Form]=useState(clean),[tx,Tx]=useState(null),[receipt,Receipt]=useState(null),[outcome,Outcome]=useState('completed');
  const [plan,Plan]=useState(null),[returnPlan,ReturnPlan]=useState(null),[query,Query]=useState(''),[validity,Validity]=useState('Any'),[maxPrice,MaxPrice]=useState('Any'),[category,Category]=useState(initialFilters.category),[sort,Sort]=useState(initialFilters.sort);
+ const [comparing,Comparing]=useState(false),[compareIds,CompareIds]=useState([]),[compareType,CompareType]=useState('plans'),[catalogueFilters,CatalogueFilters]=useState(false);
  const [filter,Filter]=useState('All statuses'),[scope,Scope]=useState('Current service'),[month,Month]=useState(''),[guided,Guided]=useState(false),[topic,Topic]=useState(0);
  const [authOpen,AuthOpen]=useState(Boolean(access));
  const signedIn=s.signedIn&&!authOpen;
  const [auth,Auth]=useState(()=>({...authInitial,mode:access==='sign-up'?'Register':authInitial.mode})),[account,Account]=useState(s.profile),[draft,Draft]=useState(null),[ask,Ask]=useState(null);
- useEffect(()=>{try{const raw=localStorage.getItem('telikom-sample-v1');if(raw){const next=JSON.parse(raw);if(next.services?.length && next.profile){S(next);Account(next.profile);}}}catch{}Ready(true);},[]);
- useEffect(()=>{if(ready){try{localStorage.setItem('telikom-sample-v1',JSON.stringify(s));}catch{}}},[s,ready]);
+ useEffect(()=>{const next=storedDemo();S(next);Account(next.profile);Ready(true);},[]);
+ useEffect(()=>{if(ready)saveDemo(s);},[s,ready]);
  const a=s.services.find(x=>x.number===s.active)??s.services[0], prepaid=a.type===types[0];
- const view={section,kind,form,tx,receipt,outcome,plan,returnPlan,query,validity,maxPrice,category,sort,filter,scope,month,guided,topic};
+ const view={section,kind,form,tx,receipt,outcome,plan,returnPlan,query,validity,maxPrice,category,sort,comparing,compareIds,compareType,catalogueFilters,filter,scope,month,guided,topic};
  function showView(next){
   scrollRestore.current=next.scroll??0;
   Section(next.section);Kind(next.kind);Form(next.form);Tx(next.tx);Receipt(next.receipt);
   Outcome(next.outcome);Plan(next.plan);ReturnPlan(next.returnPlan);Query(next.query);
-  Validity(next.validity);MaxPrice(next.maxPrice);Category(next.category);Sort(next.sort);Filter(next.filter);
+  Validity(next.validity);MaxPrice(next.maxPrice);Category(next.category);Sort(next.sort);Comparing(next.comparing);CompareIds(next.compareIds);CompareType(next.compareType);CatalogueFilters(next.catalogueFilters);Filter(next.filter);
   Scope(next.scope);Month(next.month);Guided(next.guided);Topic(next.topic);
   ErrorText('');Notice('');Ask(null);
  }
  useEffect(()=>{
-  const nav=connectNavigation(view,showView);
+  const nav=connectNavigation(view,showView,{scope:variant,restore:restoreDemoView});
   navigation.current=nav;
   return ()=>{nav.disconnect();navigation.current=null;};
  },[]);
@@ -61,20 +77,23 @@ export default function Portal({variant,access}){
   if(next===section&&!tx&&!receipt&&!Object.keys(patch).length)return;
   openView({...view,section:next,tx:null,receipt:null,month:'',query:'',...patch});
  };
- const inFlow=!!tx||!!receipt||section==='Recharge';
+ const rechargePage=signedIn&&section==='Recharge';
+ const inFlow=signedIn&&(!!tx||!!receipt||rechargePage);
+ const overlay=inFlow&&!rechargePage;
+ const flowName=receipt?'Transaction receipt':tx?'Review transaction':'Recharge';
  const doneWithReceipt=()=>navigation.current?.back(section==='Recharge'?2:1);
  const closeFlow=back;
  const recharge=(type='topup',patch={})=>go('Recharge',{returnPlan:null,kind:type,
   form:{...clean,amount:type==='power'?'50':type==='loan'?'3':'10'},...patch});
- useEffect(()=>{if(inFlow){const prev=document.body.style.overflow;document.body.style.overflow='hidden';return ()=>{document.body.style.overflow=prev;};}},[inFlow]);
- useEffect(()=>{if(!inFlow&&ready)window.scrollTo(0,scrollRestore.current);},[section,inFlow,ready]);
+ useEffect(()=>{if(overlay){const prev=document.body.style.overflow;document.body.style.overflow='hidden';return ()=>{document.body.style.overflow=prev;};}},[overlay]);
+ useEffect(()=>{if(!overlay&&ready)window.scrollTo(0,scrollRestore.current);},[section,overlay,ready,tx,receipt]);
  useEffect(()=>{if(!inFlow)return;const onKey=(e)=>{if(e.key==='Escape')closeFlow();};window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);});
  useEffect(()=>{if(inFlow){const body=document.getElementById('transaction-content');if(body){body.scrollTop=0;body.focus({preventScroll:true});}}},[inFlow,tx,receipt,kind]);
  const select=(n)=>{S({...s,active:n});Tx(null);Receipt(null);ErrorText('');};
  const act=(fn)=>{ErrorText('');Notice(''); try{fn();}catch(e){ErrorText(e.message);}};
  const setField=(k,v)=>Form({...form,[k]:v});
  function start(input){act(()=>{const t=review(s,{service:a.number,...input});if(t.shortfall)throw new Error('Add '+money(t.shortfall)+' in airtime first.');openView({...view,tx:t,receipt:null,outcome:'completed'});});}
- function complete(){act(()=>{const next=confirm(s,tx,s.test?outcome:'completed');S(next);openView({...view,receipt:next.receipts[0],tx:null},{replace:true});});}
+ function complete(){act(()=>{const next=confirm(s,tx,s.test?outcome:'completed');saveDemo(next);S(next);openView({...view,receipt:next.receipts[0],tx:null},{replace:true});});}
  const selectedPlan=plans.find(p=>p.id===plan);
  const funding=selectedPlan?planFunding(selectedPlan,a):null;
  const shortfall=funding?.shortfall??0;
@@ -150,8 +169,18 @@ export default function Portal({variant,access}){
  </div>;
  const servicePicker=<Field label="Active service"><select aria-label="Active service" value={a.number} onChange={e=>select(e.target.value)}>{s.services.map(x=><option key={x.number} value={x.number}>{x.name} · {fmtNumber(x.number)}</option>)}</select></Field>;
  const setCatalogueFilter=(field,value)=>({query:Query,category:Category,validity:Validity,maxPrice:MaxPrice,sort:Sort}[field])(value);
- const showAirtime=()=>go('Airtime cards',initialFilters);
- const goPlans=()=>{if(section!=='Plans')go('Plans',{...initialFilters,plan:null});};
+ const initialCatalogue={...initialFilters,comparing:false,compareIds:[],catalogueFilters:false};
+ const showAirtime=()=>go('Airtime cards',{...initialCatalogue,compareType:'airtime'});
+ const goPlans=()=>{if(section!=='Plans')go('Plans',{...initialCatalogue,plan:null,compareType:'plans'});};
+ const chooseBundle=offer=>go('Plan details',{plan:offer.id,query});
+ const chooseAirtime=offer=>recharge('topup',{form:{...clean,amount:String(offer.amount)}});
+ const toggleCompare=id=>CompareIds(prev=>prev.includes(id)?prev.filter(i=>i!==id):prev.length<3?[...prev,id]:prev);
+ const removeCompare=id=>{const next=compareIds.filter(k=>k!==id);CompareIds(next);navigation.current?.updatePrevious({compareIds:next});};
+ const catalogueProps={filters:view,setFilter:setCatalogueFilter,onAirtime:showAirtime,service:servicePicker,onBack:back,
+  comparing,selected:compareIds,onCompareMode:()=>{if(comparing)CompareIds([]);Comparing(!comparing);},onToggle:toggleCompare,
+  filtersOpen:catalogueFilters,onFilters:()=>CatalogueFilters(!catalogueFilters),
+  onComparison:()=>go('Comparison',{query,compareType:section==='Airtime cards'?'airtime':'plans'})};
+ const filledCatalogue=signedIn&&prepaid&&['Plans','Airtime cards'].includes(section);
  const overview=<>
   <section className={styles.hero} data-variant={variant}>
    <Artwork variant={variant}/>
@@ -179,26 +208,38 @@ export default function Portal({variant,access}){
  {kind==='transfer'&&input('Recipient number',form.recipient,v=>setField('recipient',v),{inputMode:'numeric'})}
  {['topup','power'].includes(kind)&&choice('Payment method',form.method,kind==='power'?['Card','BSP Pay','USSD']:['Card','BSP Pay'],v=>setField('method',v))}
  <div className={styles.flowActions}><button type="button" className={styles.primary} data-feedback="advance" aria-label={kind==='power'?'Check meter':'Review transaction'} onClick={()=>start({...form,kind,returnPlan})}><span>{kind==='power'?'Check meter':kind==='topup'&&/^\d+(\.\d{1,2})?$/.test(form.amount)&&Number(form.amount)<=300?'Review '+money(Math.round(Number(form.amount)*100)):'Review transaction'}</span><Icon name="Arrow" size={18}/></button></div></section>;
- const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" data-feedback={label.toLowerCase()} aria-current={section===key||(key==='Plans'&&section==='Plan details')||(key==='More'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?recharge():key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
+ const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" data-feedback={label.toLowerCase()} aria-current={section===key||(key==='Plans'&&(section==='Plan details'||section==='Comparison'&&compareType==='plans'))||(key==='More'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?(section!=='Recharge'&&recharge()):key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
+ const flowContents=<>
+  <div className={styles.sheetArt}>
+   <RechargeArt variant={variant} kind={receipt?.kind??tx?.kind??kind}/>
+   <button type="button" aria-label={tx?'Back to details':rechargePage?'Back to previous screen':'Close transaction'} data-feedback={tx||rechargePage?'back':'close'} onClick={closeFlow}><Icon name={tx||rechargePage?'Back':'Close'}/></button>
+  </div>
+  <div className={styles.sheetBody} data-motion-stage={receipt?'receipt':tx?'review':'details'} id="transaction-content" tabIndex={-1} key={receipt?'receipt':tx?'review':'details'}>
+   <Steps step={receipt?2:tx?1:0}/>
+   {error&&<p role="alert" className={styles.error}>{error}</p>}{notice&&<p role="status" className={styles.notice}>{notice}</p>}
+   {reviewPane||receiptPane||rechargePane}
+  </div>
+ </>;
  return <main onClickCapture={playControlFeedback} className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant}>
-  <div className={styles.appFrame} data-signed-in={signedIn} inert={inFlow||undefined}>
+  <div className={styles.appFrame} data-signed-in={signedIn} inert={overlay||undefined}>
    <nav className={styles.variants} aria-label="Dashboard concepts"><a aria-current={variant==='raggiana'?'page':undefined} href="/raggiana">Raggiana</a><a aria-current={variant==='wantok'?'page':undefined} href="/wantok">Wantok</a></nav>
    <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><img className={styles.brand} src="/concept-art/logo-light.svg" alt="Telikom"/></button><div>
     {signedIn&&<><button type="button" aria-label="Notifications" data-feedback="notification" onClick={()=>go('Notifications')}><Icon name="Bell" size={18}/></button><button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button></>}
    </div></header>
    {signedIn&&mainNav}
    <div className={styles.appContent}>
-   {!signedIn&&section!=='Help centre'?authPane:signedIn&&(section==='Overview'||section==='Recharge')?overview:
+   {!signedIn&&section!=='Help centre'?authPane:rechargePage?<section className={styles.rechargePage} aria-label={flowName}>{flowContents}</section>:signedIn&&section==='Overview'?overview:
    <div className={styles.wrap} key={section}>
-    <div className={styles.innerTitle}>{section!=='Overview'&&<button type="button" aria-label="Back" data-feedback="back" onClick={back}><Icon name="Back"/></button>}</div>
-    {signedIn&&['Usage','Plans','Billing','Activity','Airtime cards'].includes(section)&&<div className={styles.serviceBar}>{servicePicker}</div>}
+    {!filledCatalogue&&<div className={styles.innerTitle}>{section!=='Overview'&&<button type="button" aria-label="Back" data-feedback="back" onClick={back}><Icon name="Back"/></button>}</div>}
+    {signedIn&&!filledCatalogue&&['Usage','Plans','Billing','Activity','Airtime cards'].includes(section)&&<div className={styles.serviceBar}>{servicePicker}</div>}
     {!inFlow&&error&&<div role="alert" className={styles.error}>{error}</div>}{!inFlow&&notice&&<p role="status" className={styles.notice}>{notice}</p>}
     {!signedIn?help:<>
     {section==='More'&&<section className={styles.card}><h2>Menu</h2><div className={styles.menuRows}>{menuRows.map(([icon,page,description])=><button key={page} type="button" onClick={()=>go(page)}><i><Icon name={icon}/></i><span><b>{page}</b><small>{description}</small></span><Icon name="Chevron" size={17}/></button>)}</div></section>}
     {section==='Notifications'&&<section className={styles.card}><h2>Notifications</h2><p>No new notifications.</p>{button('View activity',()=>go('Activity'))}</section>}
  {section==='Usage'&&<section className={styles.card}><h2>Usage: {a.name}</h2><p>{a.usage}</p><h3>Active add-ons</h3>{a.addOns.length?a.addOns.map((p,i)=><p key={i}><b>{p.name}</b>{p.data&&' · '+p.data}{p.expires&&' · Expires '+p.expires}</p>):<p>No active add-ons.</p>}</section>}
- {section==='Plans'&&(prepaid?<Catalogue filters={view} setFilter={setCatalogueFilter} onChoose={offer=>go('Plan details',{plan:offer.id,query})} onAirtime={showAirtime}/>:<section className={styles.card}><h2>Plans</h2><p>Select a prepaid service to see eligible bundles.</p></section>)}
- {section==='Airtime cards'&&(prepaid?<Catalogue airtime filters={view} setFilter={setCatalogueFilter} onChoose={offer=>recharge('topup',{form:{...clean,amount:String(offer.amount)}})}/>:<section className={styles.card}><h2>Airtime cards</h2><p>Select a prepaid service to top up.</p></section>)}
+ {section==='Plans'&&(prepaid?<Catalogue {...catalogueProps} onChoose={chooseBundle}/>:<section className={styles.card}><h2>Plans</h2><p>Select a prepaid service to see eligible bundles.</p></section>)}
+ {section==='Airtime cards'&&(prepaid?<Catalogue {...catalogueProps} airtime onChoose={chooseAirtime}/>:<section className={styles.card}><h2>Airtime cards</h2><p>Select a prepaid service to top up.</p></section>)}
+ {section==='Comparison'&&<CatalogueComparison airtime={compareType==='airtime'} selected={compareIds} onChoose={compareType==='airtime'?chooseAirtime:chooseBundle} onRemove={removeCompare}/>}
  {section==='Plan details'&&selectedPlan&&<section className={styles.card}>
   <p className={styles.eyebrow}>{planCategories[selectedPlan.category]}</p>
   <h2>{selectedPlan.name}</h2>
@@ -227,13 +268,6 @@ export default function Portal({variant,access}){
    <footer className={styles.footer}>Demo · No real payments or SMS</footer>
    </div>
   </div>
-  {inFlow&&<div className={styles.scrim} onClick={(e)=>{if(e.target===e.currentTarget)closeFlow();}}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={receipt?'Transaction receipt':tx?'Review transaction':'Recharge'}>
-   <div className={styles.sheetArt}><RechargeArt variant={variant} kind={receipt?.kind??tx?.kind??kind}/><button type="button" aria-label={tx?'Back to details':'Close transaction'} data-feedback={tx?'back':'close'} onClick={closeFlow}><Icon name={tx?'Back':'Close'}/></button></div>
-   <div className={styles.sheetBody} data-motion-stage={receipt?'receipt':tx?'review':'details'} id="transaction-content" tabIndex={-1} key={receipt?'receipt':tx?'review':'details'}>
-    <Steps step={receipt?2:tx?1:0}/>
-    {error&&<p role="alert" className={styles.error}>{error}</p>}{notice&&<p role="status" className={styles.notice}>{notice}</p>}
-    {reviewPane||receiptPane||rechargePane}
-   </div>
-  </section></div>}
+  {overlay&&<div className={styles.scrim} onClick={e=>{if(e.target===e.currentTarget)closeFlow();}}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={flowName}>{flowContents}</section></div>}
  </main>;
 }

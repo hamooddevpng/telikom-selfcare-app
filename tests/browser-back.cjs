@@ -11,7 +11,7 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
    const button=(name,scope=page)=>scope.getByRole('button',{name,exact:true});
    const heading=name=>page.getByRole('heading',{name,exact:true}).waitFor({state:'visible',timeout:7000});
    const nav=name=>button(name,page.getByRole('navigation',{name:'Self-Care',exact:true}));
-   const dialog=name=>page.getByRole('dialog',{name,exact:true});
+   const dialog=name=>page.getByRole('dialog',{name,exact:true}).or(page.getByRole('region',{name,exact:true}));
    const backBrowser=()=>page.evaluate(()=>window.history.back());
    const forwardBrowser=()=>page.evaluate(()=>window.history.forward());
    await nav('Plans').click();await heading('Plans');
