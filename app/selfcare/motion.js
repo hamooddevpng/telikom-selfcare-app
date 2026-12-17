@@ -13,7 +13,6 @@ const moves={
  power:['scale(1.24,.90)','scale(.94,1.09)'],
  transfer:['translateX(8px)','translateX(-3px)'],
  usage:['translateX(4px) scale(1.07)','translateX(-1px)'],
- notification:['rotate(16deg)','rotate(-9deg)'],
  account:['rotate(-7deg) scale(1.12)','rotate(3deg)'],
  advance:['translateX(5px)','translateX(1px)'],
  back:['translateX(-4px)','translateX(1px)'],

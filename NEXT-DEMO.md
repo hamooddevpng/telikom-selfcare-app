@@ -4,7 +4,7 @@ One Next.js application on `/raggiana` and `/wantok`, with common screens, brows
 ## Run and release
 Use Node 22 or newer. Run `npm ci`, then `npm run build` and `npm start`. The build runs transaction and startup regression tests first and rejects prerendered routes that lack their visible dashboard markup. These checks are not substitutes for checking click behavior.
 
-On each release, open both deployed URLs, confirm the named dashboard and artwork are visible, change active service, and open Recharge. Verify the 19 examples on pages 3–21 of the December 8 customer-flow PDF with reset fixtures on both variants. Use a phone-width viewport before sharing the links. No hourly polling is needed. If either browser route fails, do not report readiness.
+On each release, open both deployed URLs, confirm the named dashboard and artwork are visible, change active service, and open Recharge. Use the December customer-flow PDF as a reference with reset fixtures on both variants. Skip the deferred Billing and Statements flows (pages 16–17), and use the current web controls for linking, signing in, plan selection, and Help. Android share and dialer checks are separate. Use a phone-width viewport before sharing the links. No hourly polling is needed. If either browser route fails, do not report readiness.
 
 The simulator never sends SMS, makes a payment, creates a real account, or issues a GetPawa token. Android sharing and dialer behavior are outside the browser demo. Login: sample numbers starting 700000, demo code 123456 or displayed password. My account → Test settings enables declines, pending, offline, and reset.
 
@@ -49,6 +49,10 @@ Run `node tests/browser-back.cjs` for in-app and browser Back/Forward. It
 checks More → Help → More → Plans, preserves the plan filter and entered
 amount, dismisses Recharge to its launcher, and ensures completed receipts
 never reopen a confirmable review when moving through history.
+
+Run `node tests/browser-demo-navigation.cjs` to verify that the demo omits
+notifications, fake bills and statements, and duplicate guided help. More
+keeps My account, Usage and searchable Help; receipts remain in Activity.
 
 ## Website plan and recharge cards
 
