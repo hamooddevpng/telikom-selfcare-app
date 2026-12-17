@@ -153,3 +153,78 @@
 .dataCard strong small{font-size:12px;color:inherit;letter-spacing:0}
 .dataFoot{display:flex;justify-content:space-between;width:100%;gap:3px;flex-wrap:wrap}
 @media(max-width:420px){.dataFoot{flex-direction:column}.heroText{padding-top:17px}}
+
+/* Recharge artwork shares the dashboard palette, not the dashboard's subject. */
+.rechargeBackdrop,.rechargeBackdrop::after{position:absolute;inset:0;pointer-events:none}
+.rechargeBackdrop::after{content:"";background:linear-gradient(90deg,#002b4994,#004e9ab3 50%,#002b494d)}
+.rechargeGlyph{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;display:grid;place-items:center;width:66px;height:66px;color:#fff;border-radius:22px;background:#0066cc;border:1px solid #a5cff4;box-shadow:0 0 0 8px #b9e1ff30,0 0 0 16px #a5cff417,0 8px 22px #00254670;pointer-events:none;animation:glyph-in .2s ease-out both}
+@keyframes glyph-in{from{opacity:.5;scale:.9}to{opacity:1;scale:1}}
+
+.appFrame[data-signed-in=false]{padding-bottom:0}
+.access{max-width:980px;margin:18px var(--edge);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper)}
+.accessArt{min-height:141px;position:relative;isolation:isolate;overflow:hidden;background:#003b80;color:#fff}
+.accessArt>div:last-child{position:relative;z-index:1;padding:20px max(18px,6%);text-shadow:0 2px 9px #002b49;background:linear-gradient(90deg,#002b49a6,transparent)}
+.accessArt span{color:#e5f2ff;font-size:11px;font-weight:800;letter-spacing:.13em}
+.accessArt p{font:italic 400 clamp(34px,7vw,65px)/1 Georgia,serif;letter-spacing:-.06em;margin:5px 0 8px}
+.accessArt small{display:block;max-width:38ch;line-height:1.35}
+.accessPanel{min-width:0;padding:clamp(16px,4vw,35px)}
+.accessPanel h1{font-size:clamp(29px,5vw,39px);letter-spacing:-.052em;line-height:1.05;margin:18px 0 6px}
+.accessPanel>p:last-child{border-top:1px solid var(--line);padding-top:12px;margin-bottom:0}
+.accessSwitch,.authMethods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--ice);border:1px solid var(--line);border-radius:11px;padding:4px}
+.accessSwitch a,.authMethods button{display:grid;place-items:center;text-align:center;min-height:40px;border-radius:7px;padding:4px;background:transparent;border:1px solid transparent;font-weight:735;text-decoration:none}
+.accessSwitch a[aria-current=page],.authMethods button[aria-pressed=true]{background:var(--paper);border-color:var(--line);color:var(--blue)}
+.authMethods{margin:16px 0 12px}
+.accessPanel form>.primary{width:100%;justify-content:space-between}
+.accessLinks,.authTerms{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0}
+.authTerms{font-size:13px}
+.authTerms label{display:flex;align-items:center;min-height:40px;gap:7px}
+.authTerms input{width:18px;height:18px;margin:0;accent-color:#0066cc}
+.authTerms p{width:100%;margin:0 0 8px}
+.accessLinks button,.authTerms button{border:0;background:none;color:var(--blue);font-size:13px;font-weight:730;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
+.demoHint{padding:9px 11px;margin:10px 0;border:1px solid var(--line);border-radius:8px;background:var(--ice);font-size:13px}
+@media(min-width:750px){
+ .access{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,1.06fr)}
+ .accessArt{display:flex;align-items:end}
+ .accessArt>div:last-child{width:100%;padding:35px;background:linear-gradient(0deg,#002b49ed,#002b498f 60%,transparent)}
+ .accessArt .birdArt{width:min(450px,105%);top:12%;right:-9%}
+ .accessArt .artwork picture img{object-position:68% 55%}
+}
+
+@media(min-width:960px){
+ .shell{--edge:clamp(24px,3.5vw,48px);--width:1360px}
+ .appFrame{display:grid;grid-template-columns:clamp(184px,16vw,222px) minmax(0,1fr);grid-template-rows:72px 60px 1fr;align-content:start;padding-bottom:0}
+ .header{grid-column:1/-1;grid-row:1;height:72px;padding-inline:28px}
+ .header>button{justify-content:start}
+ .variants{grid-column:2;grid-row:2;justify-content:flex-end;height:60px;padding-inline:var(--edge);background:var(--body);border:0}
+ .variants a{padding:6px 15px}
+ .appContent{grid-column:2;grid-row:3;min-width:0}
+ .nav{position:sticky;top:0;left:auto;bottom:auto;transform:none;grid-column:1;grid-row:2/4;align-self:start;align-content:start;grid-template-columns:1fr;gap:6px;width:auto;min-height:calc(100dvh - 72px);padding:22px 12px;background:var(--paper);border:0;border-right:1px solid var(--line);box-shadow:none}
+ .nav button{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;margin:0;padding:0 13px;font-size:14px}
+ .nav button[aria-current=page]{box-shadow:inset 3px 0 #0066cc}
+ .hero{min-height:clamp(285px,30vw,357px);margin:0 var(--edge);border-radius:18px}
+ .heroText{padding:30px 35px 0}
+ .heroText h1{font-size:clamp(64px,7.6vw,104px)}
+ .hero .birdArt{width:clamp(355px,42vw,490px);top:-5%;right:3%}
+ .hero .artwork picture img{object-position:center 54%}
+ .hero .artwork[data-artwork=wantok]::after{background:linear-gradient(90deg,#00336abf,transparent 58%),linear-gradient(0deg,#002b494d,transparent 35%)}
+ .artCaption{left:35px;bottom:22px}
+ .dashboardContent{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:18px;align-items:start;margin:18px var(--edge)}
+ .balanceBoard{margin:0;min-height:174px;box-shadow:none}
+ .airtime,.shell .dataCard{padding:15px}
+ .quick,.recent{margin:0;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:15px}
+ .quick{min-height:174px}
+ .quick>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .quick button{min-height:78px;border-radius:10px}
+ .recent{grid-column:1/-1}
+ .wrap{padding-block:0 16px;max-width:1020px;margin:auto}
+ .menuRows{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scrim{align-items:center;padding:16px}
+ .sheet{width:min(620px,100%);max-height:calc(100dvh - 32px);border-radius:20px;animation-name:dialog-in}
+ .sheetArt{height:112px}
+ .sheetBody{padding:16px 25px 22px}
+ .rechargeTypes button{font-size:12px}
+ .appFrame[data-signed-in=false]{grid-template-columns:minmax(0,1fr)}
+ .appFrame[data-signed-in=false] .variants,.appFrame[data-signed-in=false] .appContent{grid-column:1}
+ .access{margin:8px auto 32px;width:min(calc(100% - 64px),980px)}
+ @keyframes dialog-in{from{opacity:.6;transform:translateY(9px) scale(.982)}to{opacity:1;transform:none}}
+}

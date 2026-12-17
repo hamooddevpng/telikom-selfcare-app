@@ -7,7 +7,7 @@ const variants=['raggiana','wantok'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,headless:true,args:['--no-sandbox']});
  try{
-  for(const width of [360,390,1280]){
+  for(const width of [360,390,1024,1440]){
    for(const variant of variants){
     const page=await browser.newPage({viewport:{width,height:width<600?844:950},isMobile:width<600,hasTouch:width<600, reducedMotion:'reduce'});
     const failures=[];page.on('pageerror',e=>failures.push(String(e)));
@@ -22,15 +22,41 @@ const variants=['raggiana','wantok'];
     assert.equal(await artwork(),true,variant+' artwork loaded');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no horizontal overflow');
     for(const tab of ['Home','Recharge','Plans','Activity','More']){const box=await nav(tab).boundingBox();assert.ok(box&&box.y>=0&&box.y+box.height<=page.viewportSize().height,tab+' fixed and visible');}
-    if(process.env.SCREEN_OUT&&width===390)await page.screenshot({path:process.env.SCREEN_OUT+'/'+variant+'-home.png'});
+    if(width>=1024){
+     const n=await page.getByRole('navigation',{name:'Self-Care',exact:true}).boundingBox();
+     const h=await page.getByRole('heading',{name:variant==='wantok'?'Wantok':'Raggiana',exact:true}).boundingBox();
+     assert.ok(n.width>=170&&n.width<=260&&n.x+n.width<h.x,'desktop has a dedicated navigation sidebar');
+     const balance=await page.getByRole('region',{name:'Service balance'}).boundingBox();
+     const quick=await page.getByRole('heading',{name:'Quick actions'}).boundingBox();
+     assert.ok(balance.x+balance.width<quick.x&&Math.abs(balance.y-quick.y)<42,'desktop balance and quick actions are side by side');
+    }
+    if(process.env.SCREEN_OUT&&(width===390||width===1440))await page.screenshot({path:process.env.SCREEN_OUT+'/'+variant+'-'+width+'-home.png'});
     await button('Top up').click(); await show(dialog());await show(dialog().getByRole('heading',{name:'Top up airtime',exact:true}));
     assert.match(await dialog().getByRole('list',{name:'Transaction progress'}).locator('[aria-current=step]').innerText(),/1\s*Details/);
+    const picks=[['Top up','topup'],['Voucher','voucher'],['Loan Me','loan'],['GetPawa','power'],['Transfer','transfer']];
+    const drawn=new Set();
+    for(const [name,key] of picks){
+     await button(name,dialog()).click();
+     const art=dialog().locator('[data-recharge-art="'+key+'"]');
+     await show(art);
+     const box=await art.boundingBox();
+     assert.ok(box.width>=46&&box.height>=46,'glyph has room to be seen');
+     drawn.add((await art.locator('path').first().getAttribute('d')));
+    }
+    assert.equal(drawn.size,5,'all five services have visibly distinct artwork');
+    await button('Top up',dialog()).click();
+    if(width>=1024){
+     const d=await dialog().boundingBox();
+     assert.ok(Math.abs(d.y+d.height/2-page.viewportSize().height/2)<30,'desktop checkout is centered');
+    }
     await button('K5.00',dialog()).click();
-    if(process.env.SCREEN_OUT&&width===390)await page.screenshot({path:process.env.SCREEN_OUT+'/'+variant+'-top-up.png'});
+    if(process.env.SCREEN_OUT&&(width===390||width===1440))await page.screenshot({path:process.env.SCREEN_OUT+'/'+variant+'-'+width+'-top-up.png'});
     await button('Review transaction',dialog()).click();await show(dialog().getByRole('heading',{name:'Review Airtime top-up',exact:true}));
+    await show(dialog().locator('[data-recharge-art="topup"]'));
     await button('Back to edit',dialog()).click();assert.equal(await dialog().getByLabel('Amount (K)').inputValue(),'5');
     await button('Review transaction',dialog()).click();await button('Confirm transaction',dialog()).click();
     await show(dialog().getByRole('heading',{name:'Airtime top-up receipt',exact:true}));
+    await show(dialog().locator('[data-recharge-art="topup"]'));
     await button('Done',dialog()).click();await show(text('K29.50'));
     await nav('More').click();await show(page.getByRole('heading',{name:'Menu',exact:true}));await page.getByRole('button',{name:/Help centre FAQs/}).click();
     await show(page.getByRole('heading',{name:'Help centre',exact:true}));await button('Back').click();await show(page.getByRole('heading',{name:'Menu',exact:true}));

@@ -2,14 +2,14 @@
 import {useEffect,useState} from 'react';
 import {seed,types,plans,money,link,unlink,review,confirm} from './model.mjs';
 import styles from './portal.module.css';
-import {Artwork,Icon,Steps} from './design.jsx';
+import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
 const primaryNav=[['Overview','Home'],['Recharge','Recharge'],['Plans','Plans'],['Activity','Activity'],['More','More']];
 const titles={Overview:'Home',Recharge:'Recharge',Plans:'Plans',Activity:'Activity',More:'Menu',Usage:'Usage',Billing:'Billing','My account':'My account','Help centre':'Help centre',Notifications:'Notifications'};
 const menuRows=[['Account','My account','Switch, link and manage your services'],['Usage','Usage','See data and active bundles'],['Billing','Billing','Pay a bill or get a statement'],['Help','Help centre','FAQs, guided help and Telikom support']];
 const fmtNumber=n=>'+675 '+n.slice(0,4)+' '+n.slice(4);
 const kindNames={topup:'Top up',voucher:'Voucher',loan:'Loan Me',power:'GetPawa',transfer:'Transfer'};
 const clean={amount:'10',method:'Card',code:'',meter:'',recipient:'',terms:false};
-const authInitial={mode:'One-time code',number:'70000001',code:'',sent:false,terms:false,showTerms:false};
+const authInitial={name:'',mode:'One-time code',number:'70000001',code:'',sent:false,terms:false,showTerms:false};
 const questions=[
  ['How do I check my data?','Open Usage for the selected service to see data, active plans and expiry.'],
  ['How do I switch or link a service?','Choose Active service at the top or open My account to link one using a demo code.'],
@@ -20,14 +20,16 @@ const day=(iso)=>iso.slice(0,10);
 const labelStatus={completed:'Completed',declined:'Declined · No charge',pending:'Awaiting confirmation'};
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function Field({label,children}){return <label className={styles.field}><span>{label}</span>{children}</label>}
-export default function Portal({variant}){
+export default function Portal({variant,access}){
  const title=variant==='wantok'?'Wantok':'Raggiana';
  const [s,S]=useState(seed),[ready,Ready]=useState(false),[section,Section]=useState('Overview'),[error,ErrorText]=useState(''),[notice,Notice]=useState('');
  const [backTo,BackTo]=useState('Overview');
  const [kind,Kind]=useState('topup'),[form,Form]=useState(clean),[tx,Tx]=useState(null),[receipt,Receipt]=useState(null),[outcome,Outcome]=useState('completed');
  const [plan,Plan]=useState(null),[returnPlan,ReturnPlan]=useState(null),[query,Query]=useState(''),[validity,Validity]=useState('Any'),[maxPrice,MaxPrice]=useState('Any'),[category,Category]=useState('All categories');
  const [filter,Filter]=useState('All statuses'),[scope,Scope]=useState('Current service'),[month,Month]=useState(''),[guided,Guided]=useState(false),[topic,Topic]=useState(0);
- const [auth,Auth]=useState(authInitial),[account,Account]=useState(s.profile),[draft,Draft]=useState(null),[ask,Ask]=useState(null);
+ const [authOpen,AuthOpen]=useState(Boolean(access));
+ const signedIn=s.signedIn&&!authOpen;
+ const [auth,Auth]=useState(()=>({...authInitial,mode:access==='sign-up'?'Register':authInitial.mode})),[account,Account]=useState(s.profile),[draft,Draft]=useState(null),[ask,Ask]=useState(null);
  useEffect(()=>{try{const raw=localStorage.getItem('telikom-sample-v1');if(raw){const next=JSON.parse(raw);if(next.services?.length && next.profile){S(next);Account(next.profile);}}}catch{}Ready(true);},[]);
  useEffect(()=>{if(ready){try{localStorage.setItem('telikom-sample-v1',JSON.stringify(s));}catch{}}},[s,ready]);
  const a=s.services.find(x=>x.number===s.active)??s.services[0], prepaid=a.type===types[0];
@@ -57,13 +59,67 @@ export default function Portal({variant}){
  const reviewPane=tx&&<section className={styles.card}><p className={styles.eyebrow}>CHECK THE DETAILS</p><h2>Review {tx.label}</h2><p className={styles.checkoutTotal}>{money(tx.total)}</p><dl><dt>Service</dt><dd>{tx.name} · {tx.service}</dd><dt>Payment method</dt><dd>{tx.method}</dd><dt>Amount</dt><dd>{money(tx.amount)}</dd>{!!tx.fee&&<><dt>Fee</dt><dd>{money(tx.fee)}</dd></>}{tx.details&&<><dt>Includes</dt><dd>{tx.details}</dd></>}{tx.recipient&&<><dt>Recipient</dt><dd>{tx.recipient}</dd></>}{tx.meter&&<><dt>Meter</dt><dd>{tx.meter}</dd></>}<dt>{tx.kind==='loan'?'Total repayable':'Total'}</dt><dd>{money(tx.total)}</dd></dl>
  <p>Simulation only. No real charge or service change.</p>{s.test&&choice('Simulated outcome',outcome,[{value:'completed',label:'Completed'},{value:'declined',label:'Declined'},{value:'pending',label:'Pending'}],Outcome)}
  {s.offline&&button('Offline settings',()=>go('My account'))}<div className={styles.flowActions}>{primary('Confirm transaction',complete)}{button('Back to edit',()=>Tx(null))}</div></section>;
- const help=<section className={styles.card}><h2>Help centre</h2>{input('Search help',query,Query,{type:'search'})}{questions.filter(row=>row.join(' ').toLowerCase().includes(query.toLowerCase())).map(([q,answer])=><details key={q}><summary>{q}</summary><p>{answer}</p></details>)}{!questions.some(q=>q.join(' ').toLowerCase().includes(query.toLowerCase()))&&<p>No matching answers.</p>}<h3>TeliBot</h3><p>Local guided help. No account details are sent.</p>{button(guided?'Close guided help':'Open guided help',()=>Guided(!guided))}{guided&&<>{choice('Choose a topic',String(topic),questions.map(([q],i)=>({value:String(i),label:q})),v=>Topic(Number(v)))}<p>{questions[topic][1]}</p></>}<p><a href="tel:1555">Call 1555</a></p>{!s.signedIn&&button('Back to sign in',()=>go('Overview'))}</section>;
- const authPane=<section className={styles.card}><h2>{['Register','Recover access'].includes(auth.mode)?auth.mode:'Sign in'}</h2>
- {choice('Sign-in method',auth.mode,['One-time code','Password','Register','Recover access'],mode=>Auth({...authInitial,mode}))}
- {input('Sample service number',auth.number,number=>Auth({...auth,number,sent:false,code:''}),{inputMode:'numeric'})}
- {auth.mode==='Register'&&<>{button('Read demo terms',()=>Auth({...auth,showTerms:!auth.showTerms}))}{auth.showTerms&&<p>Use sample Telikom accounts only. No SMS is sent and no account is created outside this browser.</p>}<label><input type="checkbox" checked={auth.terms} onChange={e=>Auth({...auth,terms:e.target.checked})}/> Accept demo terms</label></>}
- {auth.mode==='Password'?<><p>Sample password: TelikomDemo1</p>{input('Demo password',auth.code,code=>Auth({...auth,code}),{type:'password'})}</>:auth.sent&&<><p>Demo code: 123456. No SMS was sent.</p>{input('Demo code',auth.code,code=>Auth({...auth,code}),{inputMode:'numeric'})}</>}
- <div className={styles.actions}>{auth.mode==='Password'||auth.sent?primary(auth.mode==='Password'?'Sign in':'Verify and continue',()=>act(()=>{if(auth.code!==(auth.mode==='Password'?'TelikomDemo1':'123456'))throw new Error('Enter the displayed demo credential.');S({...s,signedIn:true});Auth(authInitial);go('My account');Notice('My services are ready.');})):primary('Get demo code',()=>act(()=>{if(!/^700000\d\d$/.test(auth.number))throw new Error('Enter a sample service number starting with 700000.');if(auth.mode==='Register'&&!auth.terms)throw new Error('Accept the demo terms first.');Auth({...auth,sent:true});}))}{button('Back',()=>{if(auth.sent)Auth({...auth,sent:false,code:''});else Auth(authInitial);})}{button('Get help',()=>go('Help centre'))}</div></section>;
+ const help=<section className={styles.card}><h2>Help centre</h2>{input('Search help',query,Query,{type:'search'})}{questions.filter(row=>row.join(' ').toLowerCase().includes(query.toLowerCase())).map(([q,answer])=><details key={q}><summary>{q}</summary><p>{answer}</p></details>)}{!questions.some(q=>q.join(' ').toLowerCase().includes(query.toLowerCase()))&&<p>No matching answers.</p>}<h3>TeliBot</h3><p>Local guided help. No account details are sent.</p>{button(guided?'Close guided help':'Open guided help',()=>Guided(!guided))}{guided&&<>{choice('Choose a topic',String(topic),questions.map(([q],i)=>({value:String(i),label:q})),v=>Topic(Number(v)))}<p>{questions[topic][1]}</p></>}<p><a href="tel:1555">Call 1555</a></p>{!signedIn&&button('Back to sign in',()=>go('Overview'))}</section>;
+ const registering=auth.mode==='Register';
+ const recovering=auth.mode==='Recover access';
+ const password=auth.mode==='Password';
+ const setAuthMode=mode=>{Auth({...authInitial,mode,number:auth.number});ErrorText('');};
+ const submitAuth=e=>{
+  e.preventDefault();
+  act(()=>{
+   if(!/^700000\d\d$/.test(auth.number.trim()))throw new Error('Use a sample service number starting with 700000.');
+   if(registering&&!auth.name.trim())throw new Error('Enter your name to create a demo account.');
+   if(registering&&!auth.terms)throw new Error('Accept the demo terms first.');
+   if(!password&&!auth.sent){Auth({...auth,sent:true});return;}
+   if(auth.code.trim()!==(password?'TelikomDemo1':'123456'))throw new Error('That does not match the displayed demo '+(password?'password.':'code.'));
+   const number=auth.number.trim();
+   const matched=s.services.some(x=>x.number===number);
+   if(!registering&&!matched)throw new Error('Use a linked sample number, such as 70000001.');
+   let next=registering&&!matched?link(s,{number,name:'My mobile '+number.slice(-2),type:types[0],billing:'Online',code:'123456'}):{...s,active:number};
+   if(registering)next={...next,profile:{...next.profile,name:auth.name.trim()}};
+   S({...next,signedIn:true});Account(next.profile);AuthOpen(false);Auth(authInitial);
+   if(access)window.history.replaceState(null,'','/'+variant);
+   go('My account');Notice(registering?'Demo account is ready.':'My services are ready.');
+  });
+ };
+ const authPane=<div className={styles.access}>
+  <aside className={styles.accessArt} aria-label="Telikom Self-Care">
+   <Artwork variant={variant}/>
+   <div><span>YOUR TELIKOM</span><p>Stay connected.</p><small>Manage your services, recharge and see your usage in one place.</small></div>
+  </aside>
+  <section className={styles.accessPanel}>
+   <nav className={styles.accessSwitch} aria-label="Account access">
+    <a href={'/'+variant+'/sign-in'} aria-current={!registering?'page':undefined}>Sign in</a>
+    <a href={'/'+variant+'/sign-up'} aria-current={registering?'page':undefined}>Sign up</a>
+   </nav>
+   <h1>{registering?'Create your account':recovering?'Recover access':'Sign in'}</h1>
+   <p className={styles.screenHint}>{registering?'Set up your Self-Care profile with a sample Telikom number.':recovering?'Verify your sample number to get back into Self-Care.':'Use your Telikom number to access Self-Care.'}</p>
+   <form onSubmit={submitAuth} noValidate>
+    {error&&<p role="alert" className={styles.error}>{error}</p>}
+    {!registering&&!recovering&&!auth.sent&&<div className={styles.authMethods} aria-label="Sign-in method">
+     {button('One-time code',()=>setAuthMode('One-time code'),{'aria-pressed':!password})}
+     {button('Password',()=>setAuthMode('Password'),{'aria-pressed':password})}
+    </div>}
+    {registering&&input('Full name',auth.name,name=>Auth({...auth,name}),{autoComplete:'name',maxLength:60,readOnly:auth.sent})}
+    {input('Sample service number',auth.number,number=>Auth({...auth,number,sent:false,code:''}),{inputMode:'numeric',maxLength:8,readOnly:auth.sent})}
+    {registering&&!auth.sent&&<div className={styles.authTerms}>
+     <label><input type="checkbox" checked={auth.terms} onChange={e=>Auth({...auth,terms:e.target.checked})}/> Accept demo terms</label>
+     {button(auth.showTerms?'Hide demo terms':'Read demo terms',()=>Auth({...auth,showTerms:!auth.showTerms}))}
+     {auth.showTerms&&<p>Use sample Telikom accounts only. No SMS is sent and no real account is created.</p>}
+    </div>}
+    {password?<><p className={styles.demoHint}>Sample password: <b>TelikomDemo1</b></p>{input('Demo password',auth.code,code=>Auth({...auth,code}),{type:'password',autoComplete:'off'})}</>:auth.sent&&<>
+     <p className={styles.demoHint}>Demo code: <b>123456</b>. No SMS was sent.</p>
+     {input('Demo code',auth.code,code=>Auth({...auth,code}),{inputMode:'numeric',maxLength:6,autoComplete:'one-time-code'})}
+    </>}
+    <button type="submit" className={styles.primary}>{auth.sent?'Verify and continue':password?'Sign in':'Get demo code'}<Icon name="Arrow" size={18}/></button>
+   </form>
+   <div className={styles.accessLinks}>
+    {auth.sent?button('Change number',()=>setAuthMode(auth.mode)):recovering?button('Back to sign in',()=>setAuthMode('One-time code')):!registering&&button('Recover access',()=>setAuthMode('Recover access'))}
+    {button('Get help',()=>go('Help centre'))}
+   </div>
+   <p className={styles.screenHint}>Demo only. No real accounts or SMS.</p>
+  </section>
+ </div>;
  const servicePicker=<Field label="Active service"><select aria-label="Active service" value={a.number} onChange={e=>select(e.target.value)}>{s.services.map(x=><option key={x.number} value={x.number}>{x.name} · {fmtNumber(x.number)}</option>)}</select></Field>;
  const goPlans=()=>{go('Plans');Plan(null);};
  const overview=<>
@@ -86,7 +142,7 @@ export default function Portal({variant}){
    </div></section>
    <section className={styles.recent}><div><h2>Activity</h2>{button('View all',()=>go('Activity'))}</div>{s.receipts.filter(r=>r.service===a.number).slice(0,2).length?s.receipts.filter(r=>r.service===a.number).slice(0,2).map(r=><button type="button" key={r.reference} onClick={()=>{go('Activity');Receipt(r);}}><span><b>{r.label}</b><small>{day(r.date)} · {r.method}</small></span><b>{money(r.total)}</b></button>):<p>Your transactions and receipts will appear here.</p>}</section>
   </div></>;
- const rechargePane=<section className={styles.card}><h2>{kind==='topup'?'Top up airtime':kindNames[kind]}</h2><p className={styles.screenHint}>{a.name} · {fmtNumber(a.number)}</p>{!returnPlan&&servicePicker}<div className={styles.rechargeTypes} aria-label="Recharge options">{Object.entries(kindNames).map(([k,v])=><button type="button" key={k} aria-pressed={kind===k} onClick={()=>{Kind(k);Form(k==='loan'?{...clean,amount:'3'}:k==='power'?{...clean,amount:'50'}:clean);ErrorText('');}}><Icon name={{topup:'Recharge',voucher:'Voucher',loan:'Billing',power:'Recharge',transfer:'Transfer'}[k]} size={17}/>{v}</button>)}</div>
+ const rechargePane=<section className={styles.card}><h2>{kind==='topup'?'Top up airtime':kindNames[kind]}</h2><p className={styles.screenHint}>{a.name} · {fmtNumber(a.number)}</p>{!returnPlan&&servicePicker}<div className={styles.rechargeTypes} aria-label="Recharge options">{Object.entries(kindNames).map(([k,v])=><button type="button" key={k} aria-pressed={kind===k} onClick={()=>{Kind(k);Form(k==='loan'?{...clean,amount:'3'}:k==='power'?{...clean,amount:'50'}:clean);ErrorText('');}}><Icon name={rechargeIcons[k]} size={17}/>{v}</button>)}</div>
  {kind==='topup'&&<div className={styles.presets}>{['5','10','20','50'].map(v=><button type="button" key={v} aria-pressed={form.amount===v} onClick={()=>setField('amount',v)}>{money(Number(v)*100)}</button>)}</div>}
  {kind==='voucher'?<><p>Sample voucher: 111122223333</p>{input('Voucher code',form.code,v=>setField('code',v),{inputMode:'numeric'})}</>:kind==='loan'?<>{choice('Advance amount',form.amount,['3','5','7','10'],v=>setField('amount',v))}<p>{money(Number(form.amount)*10)} fee; {money(Number(form.amount)*110)} total repayable.</p><label><input type="checkbox" checked={form.terms} onChange={e=>setField('terms',e.target.checked)}/> Accept repayment terms</label></>:input('Amount (K)',form.amount,v=>setField('amount',v),{inputMode:'decimal'})}
  {kind==='power'&&<><p>Sample meter: 12345678901</p>{input('Meter number',form.meter,v=>setField('meter',v),{inputMode:'numeric'})}</>}
@@ -95,17 +151,19 @@ export default function Portal({variant}){
  <div className={styles.flowActions}><button type="button" className={styles.primary} aria-label={kind==='power'?'Check meter':'Review transaction'} onClick={()=>start({...form,kind,returnPlan})}><span>{kind==='power'?'Check meter':kind==='topup'&&/^\d+(\.\d{1,2})?$/.test(form.amount)&&Number(form.amount)<=300?'Review '+money(Math.round(Number(form.amount)*100)):'Review transaction'}</span><Icon name="Arrow" size={18}/></button></div></section>;
  const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" aria-current={section===key||(key==='More'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?recharge('topup',section):key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
  return <main className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant}>
-  <div className={styles.appFrame} inert={inFlow||undefined}>
+  <div className={styles.appFrame} data-signed-in={signedIn} inert={inFlow||undefined}>
    <nav className={styles.variants} aria-label="Dashboard concepts"><a aria-current={variant==='raggiana'?'page':undefined} href="/raggiana">Raggiana</a><a aria-current={variant==='wantok'?'page':undefined} href="/wantok">Wantok</a></nav>
    <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><img className={styles.brand} src="/concept-art/logo-light.svg" alt="Telikom"/></button><div>
-    {s.signedIn&&<><button type="button" aria-label="Notifications" onClick={()=>go('Notifications')}><Icon name="Bell" size={18}/></button><button className={styles.avatar} type="button" aria-label="Your services" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button></>}
+    {signedIn&&<><button type="button" aria-label="Notifications" onClick={()=>go('Notifications')}><Icon name="Bell" size={18}/></button><button className={styles.avatar} type="button" aria-label="Your services" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button></>}
    </div></header>
-   {s.signedIn&&(section==='Overview'||section==='Recharge')?overview:
+   {signedIn&&mainNav}
+   <div className={styles.appContent}>
+   {!signedIn&&section!=='Help centre'?authPane:signedIn&&(section==='Overview'||section==='Recharge')?overview:
    <div className={styles.wrap} key={section}>
     <div className={styles.innerTitle}>{section!=='Overview'&&<button type="button" aria-label="Back" onClick={()=>go(backTo)}><Icon name="Back"/></button>}<p className={styles.eyebrow}>{title} Self-Care</p></div>
-    {s.signedIn&&['Usage','Plans','Billing','Activity'].includes(section)&&<div className={styles.serviceBar}>{servicePicker}</div>}
+    {signedIn&&['Usage','Plans','Billing','Activity'].includes(section)&&<div className={styles.serviceBar}>{servicePicker}</div>}
     {!inFlow&&error&&<div role="alert" className={styles.error}>{error}</div>}{!inFlow&&notice&&<p role="status" className={styles.notice}>{notice}</p>}
-    {!s.signedIn?(section==='Help centre'?help:authPane):<>
+    {!signedIn?help:<>
     {section==='More'&&<section className={styles.card}><h2>Menu</h2><div className={styles.menuRows}>{menuRows.map(([icon,page,description])=><button key={page} type="button" onClick={()=>go(page,'More')}><i><Icon name={icon}/></i><span><b>{page}</b><small>{description}</small></span><Icon name="Chevron" size={17}/></button>)}</div></section>}
     {section==='Notifications'&&<section className={styles.card}><h2>Notifications</h2><p>No new notifications.</p>{button('View activity',()=>go('Activity'))}</section>}
  {section==='Usage'&&<section className={styles.card}><h2>Usage: {a.name}</h2><p>{a.usage} on your sample plan.</p><h3>Active add-ons</h3>{a.addOns.length?a.addOns.map((p,i)=><p key={i}><b>{p.name}</b> · {p.data} · Expires {p.expires}</p>):<p>No active add-ons.</p>}</section>}
@@ -125,10 +183,10 @@ export default function Portal({variant}){
     </>}
    </div>}
    <footer className={styles.footer}>Sample data · No real payments or SMS</footer>
-   {s.signedIn&&mainNav}
+   </div>
   </div>
   {inFlow&&<div className={styles.scrim} onClick={(e)=>{if(e.target===e.currentTarget)closeFlow();}}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={receipt?'Transaction receipt':tx?'Review transaction':'Recharge'}>
-   <div className={styles.sheetArt}><Artwork variant={variant}/><button type="button" aria-label={tx?'Back to details':'Close transaction'} onClick={closeFlow}><Icon name={tx?'Back':'Close'}/></button></div>
+   <div className={styles.sheetArt}><RechargeArt variant={variant} kind={receipt?.kind??tx?.kind??kind}/><button type="button" aria-label={tx?'Back to details':'Close transaction'} onClick={closeFlow}><Icon name={tx?'Back':'Close'}/></button></div>
    <div className={styles.sheetBody} id="transaction-content" tabIndex={-1} key={receipt?'receipt':tx?'review':'details'}>
     <Steps step={receipt?2:tx?1:0}/>
     {error&&<p role="alert" className={styles.error}>{error}</p>}{notice&&<p role="status" className={styles.notice}>{notice}</p>}

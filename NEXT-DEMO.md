@@ -12,11 +12,19 @@ The simulator never sends SMS, makes a payment, creates a real account, or issue
 
 The two original concepts are the visual baseline. The application uses the
 same Telikom logo, Instrument Sans, reference artwork, balance cards and blue
-sheets. Use the fixed bottom navigation to move between views. Recharge remains
-a three-step sheet over the account overview, with editable review and receipts.
+sheets. Phone uses fixed bottom navigation; desktop uses a left sidebar and a
+wide dashboard with balance and quick actions side by side. Recharge is a
+three-step bottom sheet on phone and a centered dialog on desktop. The five
+Recharge options use different glyphs, kept through Review and Receipt.
+
+Direct access screens are available under each concept at `/sign-in` and
+`/sign-up`. The demo dashboard links still open directly; choose Sign out under
+My account to preview sign-in from within the app. These forms verify only
+sample credentials and change browser-local data.
 
 With the build served locally, run `node tests/browser-layout.cjs` with
 `playwright-core` and Chromium available. The suite covers both variants at
-360, 390 and 1280 pixels, checking artwork, navigation, recharge, back/edit,
-receipt, and the monthly-plan top-up return. Use `DEMO_BASE` to verify staging or
-the deployed URLs, and `SCREEN_OUT` to save the 390px home and recharge views.
+360, 390, 1024 and 1440 pixels, checking artwork, navigation, Recharge, back/edit,
+receipts, and the monthly-plan return. Also run `node tests/browser-auth.cjs`
+for sign-in and sign-up at the same widths. Use `DEMO_BASE` to verify the
+deployed URLs, and `SCREEN_OUT` to save screenshots at 390 and 1440 pixels.

@@ -13,6 +13,14 @@ for (const [route,title] of [['raggiana','Raggiana'],['wantok','Wantok']]) {
  assert.doesNotMatch(html,/<iframe\b/i, route+' cannot fall back to the legacy iframe');
 }
 console.log('Both Self-Care variants contain server-rendered dashboard content.');
+for (const variant of ['raggiana','wantok']) {
+ for (const [route,heading] of [['sign-in','Sign in'],['sign-up','Create your account']]) {
+  const html=await readFile(new URL('../.next/server/app/'+variant+'/'+route+'.html',import.meta.url),'utf8');
+  assert.match(html,new RegExp('<h1[^>]*>'+heading+'</h1>'),variant+'/'+route+' must render its own access screen');
+  assert.match(html,/>Demo only\. No real accounts or SMS\.</,variant+'/'+route+' must identify the simulation');
+ }
+}
+console.log('Both concepts contain standalone sign-in and sign-up screens.');
 for (const asset of ['logo','mobile','wide']) {
  const bytes=await readFile(new URL('../.next/server/app/demo-art/'+asset+'.body',import.meta.url));
  assert.ok(bytes.length>512,asset+' artwork must not be empty');
