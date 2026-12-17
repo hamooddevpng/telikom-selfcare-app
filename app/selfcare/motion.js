@@ -8,10 +8,10 @@ const moves={
  activity:['translateY(3px) scaleY(.84)','translateY(-2px) scaleY(1.08)'],
  more:['scaleX(1.24)','scaleX(.91)'],
  topup:['translateY(-3px) scale(1.18)','translateY(1px) scale(.97)'],
- voucher:['rotate(-14deg) translateY(-2px)','rotate(6deg)'],
+ voucher:['rotate(-19deg) translateY(-3px)','rotate(8deg)'],
  loan:['translateY(-4px) rotate(9deg)','rotate(-4deg)'],
  power:['scale(1.24,.90)','scale(.94,1.09)'],
- transfer:['translateX(5px)','translateX(-2px)'],
+ transfer:['translateX(8px)','translateX(-3px)'],
  usage:['translateX(4px) scale(1.07)','translateX(-1px)'],
  notification:['rotate(16deg)','rotate(-9deg)'],
  account:['rotate(-7deg) scale(1.12)','rotate(3deg)'],
@@ -36,7 +36,7 @@ export function playControlFeedback(event){
  const frames=glyph
   ?[{transform:'none'},{transform:motion[0],offset:.32},{transform:motion[1],offset:.68},{transform:'none'}]
   :[{scale:1},{scale:kind==='amount'?1.06:.973,offset:.33},{scale:kind==='amount'?.99:1.013,offset:.67},{scale:1}];
- const effect=target.animate(frames,{duration:glyph?420:330,easing:ease});
+ const effect=target.animate(frames,{duration:glyph?560:400,easing:ease});
  effect.id='selfcare:'+kind;
  feedback.set(target,effect);
 }

@@ -1,4 +1,5 @@
 import styles from './portal.module.css';
+import {RechargeIllustration} from './recharge-art.jsx';
 const icons={
  Home:'M3 11l9-8 9 8v9h-6v-6H9v6H3z',
  Recharge:'M13 2L5 14h6l-1 8 9-12h-6z',
@@ -25,9 +26,7 @@ export function Icon({name,size=20}){return <svg aria-hidden="true" width={size}
 export const rechargeIcons={topup:'PhonePlus',voucher:'Voucher',loan:'Loan',power:'Meter',transfer:'Transfer'};
 export function RechargeArt({variant,kind}){
  if(!Object.hasOwn(rechargeIcons,kind))return <Artwork variant={variant}/>;
- return <div key={kind} className={styles.rechargePhoto} data-recharge-art={kind} aria-hidden="true">
-  <img src={'/recharge-art/'+kind+'.webp'} alt="" width={1100} height={365}/>
- </div>;
+ return <RechargeIllustration key={kind} kind={kind} variant={variant}/>;
 }
 export function Artwork({variant}){
  return <div aria-hidden="true" className={styles.artwork} data-artwork={variant}>

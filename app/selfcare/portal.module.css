@@ -153,17 +153,30 @@
 .dataFoot{display:flex;justify-content:space-between;width:100%;gap:3px;flex-wrap:wrap}
 @media(max-width:420px){.dataFoot{flex-direction:column}.heroText{padding-top:17px}}
 
-/* One full-bleed photograph per service; the labels and glyphs stay on the controls. */
-.sheetArt:has(.rechargePhoto){height:clamp(116px,17dvh,150px)}
-.rechargePhoto,.rechargePhoto::after{position:absolute;inset:0;pointer-events:none}
-.rechargePhoto::after{content:"";background:linear-gradient(90deg,#003b8040,transparent 65%)}
-.rechargePhoto img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 54%}
+/* Full-bleed, photo-free illustrations layered in Telikom blue. */
+.sheetArt:has(.rechargeIllustration){height:clamp(122px,17dvh,154px)}
+.rechargeIllustration{position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#032c61 15%,#064579 55%,#073464)}
+.rechargeIllustration>svg{width:100%;height:100%;display:block}
+.artLabel{position:absolute;inset:0 auto 0 6%;display:flex;flex-direction:column;justify-content:center;width:44%;gap:5px}
+.artLabel small{color:#beeaff;letter-spacing:.16em;font-size:10px;font-weight:800}
+@media(max-width:480px){.artLabel{width:34%}}
+.artLabel strong{color:#fff;font-size:clamp(20px,5.2vw,34px);line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+.demoBadge{display:inline-block;padding:3px 8px;color:var(--dim);border-radius:999px;background:var(--ice);font-size:11px;font-weight:700}
+@media(min-width:960px){.sheetArt:has(.rechargeIllustration){height:clamp(144px,18dvh,168px)}}
 @media(prefers-reduced-motion:no-preference){
- .rechargePhoto{animation:photo-in .34s cubic-bezier(.2,.75,.3,1) both}
- @keyframes photo-in{from{opacity:.48;transform:scale(1.018)}to{opacity:1;transform:none}}
-}
-@media(min-width:960px){
- .sheetArt:has(.rechargePhoto){height:clamp(126px,17dvh,164px)}
+ .artScene,.artPulse,.transferPacket,.voucherShine{transform-box:fill-box;transform-origin:center}
+ .artScene{animation:art-arrive .85s cubic-bezier(.16,.8,.26,1) both}
+ .artLabel{animation:recharge-label .42s cubic-bezier(.2,.75,.28,1) both}
+ .artPulse{animation:art-pulse .8s .18s cubic-bezier(.2,.65,.28,1) both}
+ .artTrace{stroke-dasharray:115;animation:trace-on 1.14s .12s ease-out both}
+ .voucherShine{animation:voucher-shine .9s .19s ease-out both}
+ .transferPacket{animation:send-credit 1.38s .1s cubic-bezier(.2,.62,.3,1) both}
+ @keyframes art-arrive{0%{opacity:.32;transform:translate(22px,10px) scale(.78)}52%{opacity:1;transform:translate(-4px,-1px) scale(1.065)}100%{transform:none}}
+ @keyframes recharge-label{from{opacity:.58;transform:translateX(-8px)}to{opacity:1;transform:none}}
+ @keyframes art-pulse{0%{transform:scale(.45);opacity:.15}49%{transform:scale(1.24);opacity:1}100%{transform:none;opacity:1}}
+ @keyframes trace-on{0%{stroke-dashoffset:115;opacity:.37}100%{stroke-dashoffset:0;opacity:1}}
+ @keyframes voucher-shine{0%{opacity:0;transform:translateX(0)}30%{opacity:.55}84%,100%{opacity:0;transform:translateX(123px)}}
+ @keyframes send-credit{0%{opacity:0;transform:translateX(-28px) scale(.45)}18%{opacity:1;transform:translateX(-16px) scale(.9)}64%{transform:translateX(31px) scale(1.1);opacity:1}82%{transform:translateX(26px) scale(.9)}100%{transform:translateX(21px);opacity:1}}
 }
 
 .appFrame[data-signed-in=false]{padding-bottom:0}
@@ -247,8 +260,8 @@
  .menuRows>button:nth-child(2),.planGrid>button:nth-child(2){animation-delay:35ms}
  .menuRows>button:nth-child(3),.planGrid>button:nth-child(3){animation-delay:60ms}
  .menuRows>button:nth-child(4){animation-delay:85ms}
- .sheetBody[data-motion-stage=details]{animation:from-details .24s cubic-bezier(.2,.75,.2,1) both}
- .sheetBody[data-motion-stage=review]{animation:from-review .25s cubic-bezier(.2,.75,.2,1) both}
+ .sheetBody[data-motion-stage=details]{animation:from-details .33s cubic-bezier(.2,.75,.2,1) both}
+ .sheetBody[data-motion-stage=review]{animation:from-review .34s cubic-bezier(.2,.75,.2,1) both}
  .sheetBody[data-motion-stage=receipt]{animation:card-in .28s ease-out both}
  .steps li[aria-current=step] b{animation:step-pop .4s cubic-bezier(.21,.8,.35,1) both}
  .receiptHead[data-status=completed] svg{animation:success-pop .51s cubic-bezier(.2,.75,.28,1) both}
@@ -256,8 +269,8 @@
  @keyframes active-pulse{from{filter:saturate(1.7) brightness(1.04)}to{filter:none}}
  @keyframes title-in{from{opacity:.72;transform:translateY(9px)}to{opacity:1;transform:none}}
  @keyframes card-in{from{opacity:.81;transform:translateY(7px)}to{opacity:1;transform:none}}
- @keyframes from-details{from{opacity:.75;transform:translateX(-9px)}to{opacity:1;transform:none}}
- @keyframes from-review{from{opacity:.75;transform:translateX(12px)}to{opacity:1;transform:none}}
+ @keyframes from-details{from{opacity:.66;transform:translateX(-17px)}to{opacity:1;transform:none}}
+ @keyframes from-review{from{opacity:.66;transform:translateX(22px)}to{opacity:1;transform:none}}
  @keyframes step-pop{0%{scale:.83}56%{scale:1.16}100%{scale:1}}
  @keyframes success-pop{0%{scale:.72;box-shadow:0 0 0 0 #1e88e56b}46%{scale:1.2;box-shadow:0 0 0 7px #1e88e525}100%{scale:1;box-shadow:0 0 0 11px #1e88e500}}
 }

@@ -32,6 +32,11 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
     assert.equal((await stage())==='none',reducedMotion==='reduce','stage honors reduced motion');
     for(const [label,id] of [['Voucher','voucher'],['Loan Me','loan'],['GetPawa','power'],['Transfer','transfer'],['Top up','topup']]){
      await capture(sheet.getByRole('button',{name:label,exact:true}),id);
+     const scene=sheet.locator('[data-motion-scene="'+id+'"]');
+     await scene.waitFor({state:'visible'});
+     const animation=await scene.evaluate(el=>({name:getComputedStyle(el).animationName,duration:parseFloat(getComputedStyle(el).animationDuration)}));
+     if(reducedMotion==='reduce')assert.equal(animation.name,'none');
+     else assert.ok(animation.name!=='none'&&animation.duration>=.7,'illustration has a perceptible entrance');
     }
     await capture(sheet.getByRole('button',{name:'K5.00',exact:true}),'amount');
     await sheet.getByRole('button',{name:'Review transaction',exact:true}).click();

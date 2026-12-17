@@ -10,6 +10,7 @@ for (const [route,title] of [['raggiana','Raggiana'],['wantok','Wantok']]) {
  }
  assert.ok(html.includes('aria-label="Service balance"'),route+' must render the balance card');
  assert.ok(html.includes(route==='raggiana'?'/concept-art/raggiana-motifs.svg':'/demo-art/wide'),route+' must keep its reference artwork');
+ assert.doesNotMatch(html,/Your transactions and receipts will appear here|Local guided help/,route+' must not show filler copy');
  assert.doesNotMatch(html,/<iframe\b/i, route+' cannot fall back to the legacy iframe');
 }
 console.log('Both Self-Care variants contain server-rendered dashboard content.');
@@ -17,7 +18,7 @@ for (const variant of ['raggiana','wantok']) {
  for (const [route,heading] of [['sign-in','Sign in'],['sign-up','Create your account']]) {
   const html=await readFile(new URL('../.next/server/app/'+variant+'/'+route+'.html',import.meta.url),'utf8');
   assert.match(html,new RegExp('<h1[^>]*>'+heading+'</h1>'),variant+'/'+route+' must render its own access screen');
-  assert.match(html,/>Demo only\. No real accounts or SMS\.</,variant+'/'+route+' must identify the simulation');
+  assert.match(html,/>Demo · No real payments or SMS</,variant+'/'+route+' must identify the simulation');
  }
 }
 console.log('Both concepts contain standalone sign-in and sign-up screens.');
@@ -33,13 +34,9 @@ for(const file of ['logo-light','raggiana-motifs','raggiana-bird']){
  assert.ok(svg.startsWith('<svg')&&svg.includes('</svg>'),file+' reference artwork must render');
 }
 
-const rechargePhotos=new Set();
-for(const kind of ['topup','voucher','loan','power','transfer']){
- const bytes=await readFile(new URL('../public/recharge-art/'+kind+'.webp',import.meta.url));
- assert.equal(bytes.toString('ascii',0,4),'RIFF',kind+' must be a WebP image');
- assert.equal(bytes.toString('ascii',8,12),'WEBP',kind+' must be a WebP image');
- assert.ok(bytes.length>4096&&bytes.length<110000,kind+' must be a real, optimized image');
- rechargePhotos.add(bytes.toString('base64'));
+const art=await readFile(new URL('../app/selfcare/recharge-art.jsx',import.meta.url),'utf8');
+for(const name of ['TopUp','Voucher','Loan','Power','Transfer']){
+ assert.ok(art.includes('function '+name+'('),name+' is missing its vector illustration');
 }
-assert.equal(rechargePhotos.size,5,'Recharge requires five distinct full-bleed photographs');
-console.log('Five distinct Recharge photographs are present.');
+assert.doesNotMatch(art,/<image\b|<img\b/i,'Recharge illustrations must not embed photographs');
+console.log('Five photo-free Recharge illustrations are present.');

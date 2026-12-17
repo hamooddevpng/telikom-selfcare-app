@@ -41,13 +41,12 @@ const variants=['raggiana','wantok'];
      await show(art);
      const box=await art.boundingBox();
      assert.ok(box.width>=300&&box.height>=85,'service photo fills the banner');
-     const photo=art.locator('img');
-     await photo.evaluate(img=>img.decode());
-     const src=await photo.evaluate(img=>img.currentSrc);
-     assert.ok(src.endsWith('/recharge-art/'+key+'.webp'), 'selected photo matches '+key);
-     drawn.add(src);
+     assert.equal(await art.locator('img').count(),0,'Recharge must not use a raster photo');
+     const artScene=art.locator('svg [data-motion-scene="'+key+'"]');
+     await show(artScene);
+     drawn.add(await artScene.evaluate(el=>el.innerHTML));
     }
-    assert.equal(drawn.size,5,'all five services have distinct photo assets');
+    assert.equal(drawn.size,5,'all five services have distinct vector illustrations');
     await button('Top up',dialog()).click();
     if(width>=1024){
      const d=await dialog().boundingBox();

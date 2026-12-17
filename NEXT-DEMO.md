@@ -15,8 +15,8 @@ same Telikom logo, Instrument Sans, reference artwork, balance cards and blue
 sheets. Phone uses fixed bottom navigation; desktop uses a left sidebar and a
 wide dashboard with balance and quick actions side by side. Recharge is a
 three-step bottom sheet on phone and a centered dialog on desktop. The five
-Recharge options use different full-bleed images and glyphs. The selected
-photograph stays with the transaction through Review and Receipt.
+Recharge options use full-bleed vector artwork and glyphs. The selected
+service illustration stays with the transaction through Review and Receipt.
 
 Direct access screens are available under each concept at `/sign-in` and
 `/sign-up`. The demo dashboard links still open directly; choose Sign out under
@@ -32,10 +32,12 @@ deployed URLs, and `SCREEN_OUT` to save screenshots at 390 and 1440 pixels.
 
 ## Recharge artwork
 
-The optimized WebPs in `public/recharge-art/` are original generated photos
-for phone top-up, a voucher handover, Loan Me, a prepaid meter, and a phone-to-
-phone transfer. All five use the same deep-blue photographic treatment, with
-the subject placed near the centre so phone and desktop can crop safely.
+Recharge uses five original in-app SVG scenes, not photos or stock images.
+Top up brings in a phone and credit badge, Voucher sweeps across a ticket,
+Loan Me lifts a credit graphic, GetPawa lights a meter, and Transfer sends
+a visible credit token between two phones. The desktop and phone versions
+share the same artwork, with subtle concept-specific backgrounds. The
+existing, separate Wantok home banner is unchanged.
 
 ## Motion checks
 
