@@ -50,3 +50,17 @@ Run `node tests/browser-back.cjs` for in-app and browser Back/Forward. It
 checks More → Help → More → Plans, preserves the plan filter and entered
 amount, dismisses Recharge to its launcher, and ensures completed receipts
 never reopen a confirmable review when moving through history.
+
+## Website plan and recharge cards
+
+Plans uses the public-facing Telikom website catalogue snapshot: 35 mobile
+plans, including the current 60-day BLU+ card, plus six separate RaitKad
+airtime denominations. The card face follows the website's RaitKad artwork and
+palette and uses its published logo and PNG-owned badge. Search, category,
+validity, price, sort and up-to-three-card comparison run locally. The static
+snapshot avoids a live dependency on the website during the demo.
+
+From an airtime card, choose its preset top-up amount. From a bundle, review
+the selected service and airtime price. If balance is short, recharge the
+shortfall and return to the selected bundle. Both are simulated, and Back
+preserves the catalogue filters. Browser coverage: `node tests/browser-catalogue.cjs`.

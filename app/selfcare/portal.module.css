@@ -284,3 +284,6 @@
 @media(prefers-reduced-motion:reduce){
  .shell button:active{transform:none}
 }
+
+/* Curved artwork and animated accents must not add a horizontal scrollbar. */
+.shell{overflow-x:clip}

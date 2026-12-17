@@ -6,6 +6,7 @@ const icons={
  Plans:'M2 8l10-5 10 5-10 5zM3 12l9 5 9-5M3 16l9 5 9-5',
  Activity:'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6',
  More:'M4 6h16M4 12h16M4 18h16',
+ Search:'M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5',
  Help:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm-3-13a3 3 0 0 1 6 0c0 2-3 2-3 4m0 4v.1',
  Usage:'M4 20h16M7 16v-4m5 4V8m5 8V4',
  Billing:'M3 5h18v14H3zM3 10h18M7 15h3',

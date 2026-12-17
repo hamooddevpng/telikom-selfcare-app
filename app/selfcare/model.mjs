@@ -1,10 +1,17 @@
+import {websitePlans} from './website-catalogue.mjs';
 const prepaid='Prepaid mobile', postpaid='Postpaid mobile', fixed='Fixed broadband';
 export const types=[prepaid,postpaid,fixed];
 export const plans=[
  {id:'weekly',name:'Weekly Data',category:'Data',days:7,data:'5 GB',price:1500},
- {id:'monthly',name:'Monthly Data',category:'Data',days:30,data:'20 GB',price:5000}
+ {id:'monthly',name:'Monthly Data',category:'Data',days:30,data:'20 GB',price:5000},
+ ...websitePlans
 ];
 export const money=n=>'K'+(n/100).toFixed(2);
+export function planFunding(plan,service){
+ const shortfall=Math.max(0,plan.price-service.balance);
+ const loanRepayment=shortfall?service.debt:0;
+ return {shortfall,loanRepayment,topup:shortfall?Math.max(100,shortfall+loanRepayment):0};
+}
 export function service(number,name,type,billing='Online') {
  return {number,name,type,billing,balance:type===prepaid?2450:type===postpaid?8500:12000,debt:0,usage:type===fixed?'84 GB remaining':type===postpaid?'12 GB remaining':'2.8 GB remaining',addOns:[]};
 }
@@ -39,7 +46,7 @@ export function review(s,input) {
  switch(kind) {
  case 'plan': {
   const p=plans.find(p=>p.id===input.plan); demand(p,'Select a plan.');
-  Object.assign(t,{plan:p.id,label:p.name,amount:p.price,method:'Airtime',shortfall:Math.max(0,p.price-a.balance),details:p.data+' · '+p.days+' days'});
+  Object.assign(t,{plan:p.id,label:p.name,amount:p.price,method:'Airtime',shortfall:Math.max(0,p.price-a.balance),details:[p.data,p.validity||(p.days?p.days+' days':'')].filter(Boolean).join(' · ')});
   break; }
  case 'topup':
   chooseMethod();
@@ -81,7 +88,7 @@ export function confirm(s,t,outcome='completed') {
  const receipt={...t,status:outcome,reference:'DEMO-'+String(s.receipts.length+1).padStart(5,'0'),date:new Date().toISOString(),applied:outcome==='completed'};
  if (outcome==='completed') {
    let balance=a.balance, debt=a.debt, addOns=a.addOns;
-   if(t.kind==='plan'){balance-=t.amount; addOns=[...addOns,{...p,expires:new Date(Date.now()+p.days*864e5).toISOString().slice(0,10)}];}
+   if(t.kind==='plan'){balance-=t.amount; addOns=[...addOns,{...p,expires:p.days?new Date(Date.now()+p.days*864e5).toISOString().slice(0,10):null}];}
    if(t.kind==='topup'){const paid=Math.min(debt,t.amount); debt-=paid; receipt.repaid=paid; receipt.credited=t.amount-paid;balance+=receipt.credited;}
    if(t.kind==='voucher'){balance+=t.amount; vouchers.push(t.code);}
    if(t.kind==='loan'){balance+=t.amount;debt=t.total;}

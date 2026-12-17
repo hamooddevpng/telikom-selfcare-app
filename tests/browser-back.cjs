@@ -15,17 +15,16 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
    const backBrowser=()=>page.evaluate(()=>window.history.back());
    const forwardBrowser=()=>page.evaluate(()=>window.history.forward());
    await nav('Plans').click();await heading('Plans');
-   await page.getByRole('searchbox',{name:'Search plans',exact:true}).fill('Monthly');
-   await button('Monthly Data · K50.00').click();
+   await page.getByRole('searchbox',{name:'Search plans',exact:true}).fill('K50');
    await nav('More').click();await heading('Menu');
    await page.getByRole('button',{name:/Help centre FAQs/}).click();await heading('Help centre');
    await button('Back').click();await heading('Menu');
    await button('Back').click();await heading('Plans');
-   assert.equal(await page.getByRole('searchbox',{name:'Search plans',exact:true}).inputValue(),'Monthly');
-   await page.getByText('Airtime shortfall:',{exact:false}).waitFor({state:'visible'});
+   assert.equal(await page.getByRole('searchbox',{name:'Search plans',exact:true}).inputValue(),'K50');
    await forwardBrowser();await heading('Menu');
    await backBrowser();await heading('Plans');
 
+   await button('K50 Gutpela Data · K50.00').click();await heading('K50 Gutpela Data');
    await button('Recharge this service').click();await heading('Top up airtime');
    const amount=dialog('Recharge').getByLabel('Amount (K)');
    await button('K5.00',dialog('Recharge')).click();
@@ -35,9 +34,11 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
    await forwardBrowser();await heading('Review Airtime top-up');
    await button('Back to details',dialog('Review transaction')).click();await heading('Top up airtime');
    assert.equal(await amount.inputValue(),'5');
-   await page.keyboard.press('Escape');await heading('Plans');
-   assert.equal(await page.getByRole('searchbox',{name:'Search plans',exact:true}).inputValue(),'Monthly');
+   await page.keyboard.press('Escape');await heading('K50 Gutpela Data');
    await page.getByText('Airtime shortfall:',{exact:false}).waitFor({state:'visible'});
+   await button('Back').click();await heading('Plans');
+   assert.equal(await page.getByRole('searchbox',{name:'Search plans',exact:true}).inputValue(),'K50');
+
 
    await nav('Recharge').click();await heading('Top up airtime');
    await button('K5.00',dialog('Recharge')).click();

@@ -1,9 +1,11 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {seed,types,plans,money,link,unlink,review,confirm} from './model.mjs';
+import {seed,types,plans,money,link,unlink,review,confirm,planFunding} from './model.mjs';
 import styles from './portal.module.css';
 import {playControlFeedback} from './motion.js';
 import {connectNavigation} from './navigation.js';
+import {Catalogue} from './catalogue.jsx';
+import {categories as planCategories,initialFilters} from './website-catalogue.mjs';
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
 const primaryNav=[['Overview','Home'],['Recharge','Recharge'],['Plans','Plans'],['Activity','Activity'],['More','More']];
 const titles={Overview:'Home',Recharge:'Recharge',Plans:'Plans',Activity:'Activity',More:'Menu',Usage:'Usage',Billing:'Billing','My account':'My account','Help centre':'Help centre',Notifications:'Notifications'};
@@ -25,9 +27,9 @@ function Field({label,children}){return <label className={styles.field}><span>{l
 export default function Portal({variant,access}){
  const title=variant==='wantok'?'Wantok':'Raggiana';
  const [s,S]=useState(seed),[ready,Ready]=useState(false),[section,Section]=useState('Overview'),[error,ErrorText]=useState(''),[notice,Notice]=useState('');
- const navigation=useRef(null);
+ const navigation=useRef(null), scrollRestore=useRef(0);
  const [kind,Kind]=useState('topup'),[form,Form]=useState(clean),[tx,Tx]=useState(null),[receipt,Receipt]=useState(null),[outcome,Outcome]=useState('completed');
- const [plan,Plan]=useState(null),[returnPlan,ReturnPlan]=useState(null),[query,Query]=useState(''),[validity,Validity]=useState('Any'),[maxPrice,MaxPrice]=useState('Any'),[category,Category]=useState('All categories');
+ const [plan,Plan]=useState(null),[returnPlan,ReturnPlan]=useState(null),[query,Query]=useState(''),[validity,Validity]=useState('Any'),[maxPrice,MaxPrice]=useState('Any'),[category,Category]=useState(initialFilters.category),[sort,Sort]=useState(initialFilters.sort);
  const [filter,Filter]=useState('All statuses'),[scope,Scope]=useState('Current service'),[month,Month]=useState(''),[guided,Guided]=useState(false),[topic,Topic]=useState(0);
  const [authOpen,AuthOpen]=useState(Boolean(access));
  const signedIn=s.signedIn&&!authOpen;
@@ -35,11 +37,12 @@ export default function Portal({variant,access}){
  useEffect(()=>{try{const raw=localStorage.getItem('telikom-sample-v1');if(raw){const next=JSON.parse(raw);if(next.services?.length && next.profile){S(next);Account(next.profile);}}}catch{}Ready(true);},[]);
  useEffect(()=>{if(ready){try{localStorage.setItem('telikom-sample-v1',JSON.stringify(s));}catch{}}},[s,ready]);
  const a=s.services.find(x=>x.number===s.active)??s.services[0], prepaid=a.type===types[0];
- const view={section,kind,form,tx,receipt,outcome,plan,returnPlan,query,validity,maxPrice,category,filter,scope,month,guided,topic};
+ const view={section,kind,form,tx,receipt,outcome,plan,returnPlan,query,validity,maxPrice,category,sort,filter,scope,month,guided,topic};
  function showView(next){
+  scrollRestore.current=next.scroll??0;
   Section(next.section);Kind(next.kind);Form(next.form);Tx(next.tx);Receipt(next.receipt);
   Outcome(next.outcome);Plan(next.plan);ReturnPlan(next.returnPlan);Query(next.query);
-  Validity(next.validity);MaxPrice(next.maxPrice);Category(next.category);Filter(next.filter);
+  Validity(next.validity);MaxPrice(next.maxPrice);Category(next.category);Sort(next.sort);Filter(next.filter);
   Scope(next.scope);Month(next.month);Guided(next.guided);Topic(next.topic);
   ErrorText('');Notice('');Ask(null);
  }
@@ -50,7 +53,7 @@ export default function Portal({variant,access}){
  },[]);
  useEffect(()=>{navigation.current?.save(view);});
  const openView=(next,options)=>{
-  if(navigation.current){navigation.current.save(view);navigation.current.open(next,options);}
+  if(navigation.current){navigation.current.save({...view,scroll:window.scrollY});navigation.current.open({...next,scroll:0},options);}
   else showView(next);
  };
  const back=()=>navigation.current?.back();
@@ -64,7 +67,7 @@ export default function Portal({variant,access}){
  const recharge=(type='topup',patch={})=>go('Recharge',{returnPlan:null,kind:type,
   form:{...clean,amount:type==='power'?'50':type==='loan'?'3':'10'},...patch});
  useEffect(()=>{if(inFlow){const prev=document.body.style.overflow;document.body.style.overflow='hidden';return ()=>{document.body.style.overflow=prev;};}},[inFlow]);
- useEffect(()=>{if(!inFlow&&ready)window.scrollTo(0,0);},[section,inFlow,ready]);
+ useEffect(()=>{if(!inFlow&&ready)window.scrollTo(0,scrollRestore.current);},[section,inFlow,ready]);
  useEffect(()=>{if(!inFlow)return;const onKey=(e)=>{if(e.key==='Escape')closeFlow();};window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);});
  useEffect(()=>{if(inFlow){const body=document.getElementById('transaction-content');if(body){body.scrollTop=0;body.focus({preventScroll:true});}}},[inFlow,tx,receipt,kind]);
  const select=(n)=>{S({...s,active:n});Tx(null);Receipt(null);ErrorText('');};
@@ -73,14 +76,15 @@ export default function Portal({variant,access}){
  function start(input){act(()=>{const t=review(s,{service:a.number,...input});if(t.shortfall)throw new Error('Add '+money(t.shortfall)+' in airtime first.');openView({...view,tx:t,receipt:null,outcome:'completed'});});}
  function complete(){act(()=>{const next=confirm(s,tx,s.test?outcome:'completed');S(next);openView({...view,receipt:next.receipts[0],tx:null},{replace:true});});}
  const selectedPlan=plans.find(p=>p.id===plan);
- const shortfall=selectedPlan?Math.max(0,selectedPlan.price-a.balance):0;
+ const funding=selectedPlan?planFunding(selectedPlan,a):null;
+ const shortfall=funding?.shortfall??0;
  const button=(text,fn,extra={})=><button type="button" onClick={fn} {...extra}>{text}</button>;
  const primary=(text,fn)=>button(text,fn,{className:styles.primary,'data-feedback':'advance'});
  const input=(label,value,onChange,props={})=><Field label={label}><input value={value} onChange={e=>onChange(e.target.value)} {...props}/></Field>;
  const choice=(label,value,values,onChange)=><Field label={label}><select value={value} onChange={e=>onChange(e.target.value)}>{values.map(x=><option key={typeof x==='string'?x:x.value} value={typeof x==='string'?x:x.value}>{typeof x==='string'?x:x.label}</option>)}</select></Field>;
  const status=(r)=>labelStatus[r.status];
  const info=(r)=>[r.label,r.reference,r.name+' · '+r.service,money(r.total),r.method,status(r),r.applied?'Applied in demo':'Not applied',day(r.date),r.recipient?'Recipient: '+r.recipient:'',r.meter?'Meter: '+r.meter:''].filter(Boolean).join('\n');
- const receiptPane=receipt&&<section className={styles.card}><div className={styles.receiptHead} data-status={receipt.status}><Icon name={receipt.applied?'Check':receipt.status==='pending'?'Activity':'Close'}/><span>{status(receipt)}</span></div><h2>{receipt.label} receipt</h2><p className={styles.checkoutTotal}>{money(receipt.total)}</p><dl><dt>Reference</dt><dd>{receipt.reference}</dd><dt>Service</dt><dd>{receipt.name} · {receipt.service}</dd><dt>Date</dt><dd>{day(receipt.date)}</dd><dt>Total</dt><dd>{money(receipt.total)}</dd><dt>Payment method</dt><dd>{receipt.method}</dd><dt>Payment status</dt><dd>{status(receipt)}</dd><dt>Service status</dt><dd>{receipt.applied?'Applied in demo':'Not applied'}</dd>{receipt.meter&&<><dt>Meter</dt><dd>{receipt.meter} · No token issued</dd></>}{receipt.recipient&&<><dt>Recipient</dt><dd>{receipt.recipient}</dd></>}{!!receipt.repaid&&<><dt>Loan repayment</dt><dd>{money(receipt.repaid)} repaid; {money(receipt.credited)} added</dd></>}</dl>
+ const receiptPane=receipt&&<section className={styles.card}><div className={styles.receiptHead} data-status={receipt.status}><Icon name={receipt.applied?'Check':receipt.status==='pending'?'Activity':'Close'}/><span>{status(receipt)}</span></div><h2>{receipt.label} receipt</h2><p className={styles.checkoutTotal}>{money(receipt.total)}</p><dl><dt>Reference</dt><dd>{receipt.reference}</dd><dt>Service</dt><dd>{receipt.name} · {receipt.service}</dd><dt>Date</dt><dd>{day(receipt.date)}</dd><dt>Total</dt><dd>{money(receipt.total)}</dd>{receipt.details&&<><dt>Includes</dt><dd>{receipt.details}</dd></>}<dt>Payment method</dt><dd>{receipt.method}</dd><dt>Payment status</dt><dd>{status(receipt)}</dd><dt>Service status</dt><dd>{receipt.applied?'Applied in demo':'Not applied'}</dd>{receipt.meter&&<><dt>Meter</dt><dd>{receipt.meter} · No token issued</dd></>}{receipt.recipient&&<><dt>Recipient</dt><dd>{receipt.recipient}</dd></>}{!!receipt.repaid&&<><dt>Loan repayment</dt><dd>{money(receipt.repaid)} repaid; {money(receipt.credited)} added</dd></>}</dl>
  <div className={styles.actions}>{button('Copy reference',async()=>{try{await navigator.clipboard.writeText(receipt.reference);Notice('Reference copied.');}catch{ErrorText('Could not copy the reference.');}})}{button('Save receipt',()=>download(receipt.reference+'.txt',info(receipt)))}{receipt.status==='declined'&&primary('Review retry',()=>openView({...view,tx:receipt,receipt:null,outcome:'completed'},{replace:true}))}{receipt.status==='pending'&&button('Find in Activity',()=>go('Activity',{scope:'All services',filter:'Pending'}))}{receipt.applied&&receipt.returnPlan&&primary('Return to selected plan',doneWithReceipt)}{button('Done',doneWithReceipt)}</div></section>;
  const reviewPane=tx&&<section className={styles.card}><h2>Review {tx.label}</h2><p className={styles.checkoutTotal}>{money(tx.total)}</p><dl><dt>Service</dt><dd>{tx.name} · {tx.service}</dd><dt>Payment method</dt><dd>{tx.method}</dd><dt>Amount</dt><dd>{money(tx.amount)}</dd>{!!tx.fee&&<><dt>Fee</dt><dd>{money(tx.fee)}</dd></>}{tx.details&&<><dt>Includes</dt><dd>{tx.details}</dd></>}{tx.recipient&&<><dt>Recipient</dt><dd>{tx.recipient}</dd></>}{tx.meter&&<><dt>Meter</dt><dd>{tx.meter}</dd></>}<dt>{tx.kind==='loan'?'Total repayable':'Total'}</dt><dd>{money(tx.total)}</dd></dl>
  <small className={styles.demoBadge}>Demo · No charge</small>{s.test&&choice('Simulated outcome',outcome,[{value:'completed',label:'Completed'},{value:'declined',label:'Declined'},{value:'pending',label:'Pending'}],Outcome)}
@@ -145,7 +149,9 @@ export default function Portal({variant,access}){
   </section>
  </div>;
  const servicePicker=<Field label="Active service"><select aria-label="Active service" value={a.number} onChange={e=>select(e.target.value)}>{s.services.map(x=><option key={x.number} value={x.number}>{x.name} · {fmtNumber(x.number)}</option>)}</select></Field>;
- const goPlans=()=>{if(section!=='Plans')go('Plans',{plan:null});};
+ const setCatalogueFilter=(field,value)=>({query:Query,category:Category,validity:Validity,maxPrice:MaxPrice,sort:Sort}[field])(value);
+ const showAirtime=()=>go('Airtime cards',initialFilters);
+ const goPlans=()=>{if(section!=='Plans')go('Plans',{...initialFilters,plan:null});};
  const overview=<>
   <section className={styles.hero} data-variant={variant}>
    <Artwork variant={variant}/>
@@ -167,13 +173,13 @@ export default function Portal({variant,access}){
    <section className={styles.recent}><div><h2>Activity</h2>{button('View all',()=>go('Activity'))}</div>{s.receipts.filter(r=>r.service===a.number).slice(0,2).length?s.receipts.filter(r=>r.service===a.number).slice(0,2).map(r=><button type="button" key={r.reference} onClick={()=>go('Activity',{receipt:r})}><span><b>{r.label}</b><small>{day(r.date)} · {r.method}</small></span><b>{money(r.total)}</b></button>):<p>No transactions yet.</p>}</section>
   </div></>;
  const rechargePane=<section className={styles.card}><h2>{kind==='topup'?'Top up airtime':kindNames[kind]}</h2><p className={styles.screenHint}>{a.name} · {fmtNumber(a.number)}</p>{!returnPlan&&servicePicker}<div className={styles.rechargeTypes} aria-label="Recharge options">{Object.entries(kindNames).map(([k,v])=><button type="button" key={k} data-feedback={k} aria-pressed={kind===k} onClick={()=>{Kind(k);Form(k==='loan'?{...clean,amount:'3'}:k==='power'?{...clean,amount:'50'}:clean);ErrorText('');}}><Icon name={rechargeIcons[k]} size={17}/>{v}</button>)}</div>
- {kind==='topup'&&<div className={styles.presets}>{['5','10','20','50'].map(v=><button type="button" key={v} data-feedback="amount" aria-pressed={form.amount===v} onClick={()=>setField('amount',v)}>{money(Number(v)*100)}</button>)}</div>}
+ {kind==='topup'&&<><div className={styles.presets}>{['5','10','20','50'].map(v=><button type="button" key={v} data-feedback="amount" aria-pressed={form.amount===v} onClick={()=>setField('amount',v)}>{money(Number(v)*100)}</button>)}</div>{!returnPlan&&button('Browse airtime cards',showAirtime)}</>}
  {kind==='voucher'?<><p>Sample voucher: 111122223333</p>{input('Voucher code',form.code,v=>setField('code',v),{inputMode:'numeric'})}</>:kind==='loan'?<>{choice('Advance amount',form.amount,['3','5','7','10'],v=>setField('amount',v))}<p>{money(Number(form.amount)*10)} fee; {money(Number(form.amount)*110)} total repayable.</p><label><input type="checkbox" checked={form.terms} onChange={e=>setField('terms',e.target.checked)}/> Accept repayment terms</label></>:input('Amount (K)',form.amount,v=>setField('amount',v),{inputMode:'decimal'})}
  {kind==='power'&&<><p>Sample meter: 12345678901</p>{input('Meter number',form.meter,v=>setField('meter',v),{inputMode:'numeric'})}</>}
  {kind==='transfer'&&input('Recipient number',form.recipient,v=>setField('recipient',v),{inputMode:'numeric'})}
  {['topup','power'].includes(kind)&&choice('Payment method',form.method,kind==='power'?['Card','BSP Pay','USSD']:['Card','BSP Pay'],v=>setField('method',v))}
  <div className={styles.flowActions}><button type="button" className={styles.primary} data-feedback="advance" aria-label={kind==='power'?'Check meter':'Review transaction'} onClick={()=>start({...form,kind,returnPlan})}><span>{kind==='power'?'Check meter':kind==='topup'&&/^\d+(\.\d{1,2})?$/.test(form.amount)&&Number(form.amount)<=300?'Review '+money(Math.round(Number(form.amount)*100)):'Review transaction'}</span><Icon name="Arrow" size={18}/></button></div></section>;
- const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" data-feedback={label.toLowerCase()} aria-current={section===key||(key==='More'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?recharge():key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
+ const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" data-feedback={label.toLowerCase()} aria-current={section===key||(key==='Plans'&&section==='Plan details')||(key==='More'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?recharge():key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
  return <main onClickCapture={playControlFeedback} className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant}>
   <div className={styles.appFrame} data-signed-in={signedIn} inert={inFlow||undefined}>
    <nav className={styles.variants} aria-label="Dashboard concepts"><a aria-current={variant==='raggiana'?'page':undefined} href="/raggiana">Raggiana</a><a aria-current={variant==='wantok'?'page':undefined} href="/wantok">Wantok</a></nav>
@@ -185,15 +191,27 @@ export default function Portal({variant,access}){
    {!signedIn&&section!=='Help centre'?authPane:signedIn&&(section==='Overview'||section==='Recharge')?overview:
    <div className={styles.wrap} key={section}>
     <div className={styles.innerTitle}>{section!=='Overview'&&<button type="button" aria-label="Back" data-feedback="back" onClick={back}><Icon name="Back"/></button>}</div>
-    {signedIn&&['Usage','Plans','Billing','Activity'].includes(section)&&<div className={styles.serviceBar}>{servicePicker}</div>}
+    {signedIn&&['Usage','Plans','Billing','Activity','Airtime cards'].includes(section)&&<div className={styles.serviceBar}>{servicePicker}</div>}
     {!inFlow&&error&&<div role="alert" className={styles.error}>{error}</div>}{!inFlow&&notice&&<p role="status" className={styles.notice}>{notice}</p>}
     {!signedIn?help:<>
     {section==='More'&&<section className={styles.card}><h2>Menu</h2><div className={styles.menuRows}>{menuRows.map(([icon,page,description])=><button key={page} type="button" onClick={()=>go(page)}><i><Icon name={icon}/></i><span><b>{page}</b><small>{description}</small></span><Icon name="Chevron" size={17}/></button>)}</div></section>}
     {section==='Notifications'&&<section className={styles.card}><h2>Notifications</h2><p>No new notifications.</p>{button('View activity',()=>go('Activity'))}</section>}
- {section==='Usage'&&<section className={styles.card}><h2>Usage: {a.name}</h2><p>{a.usage}</p><h3>Active add-ons</h3>{a.addOns.length?a.addOns.map((p,i)=><p key={i}><b>{p.name}</b> · {p.data} · Expires {p.expires}</p>):<p>No active add-ons.</p>}</section>}
- {section==='Plans'&&<section className={styles.card}><h2>Plans</h2>{!prepaid?<p>Select a prepaid service to see eligible bundles.</p>:<>{input('Search plans',query,Query,{type:'search'})}<div className={styles.actions}>{choice('Category',category,['All categories','Data'],Category)}{choice('Validity',validity,['Any','7 days','30 days'],Validity)}{choice('Price',maxPrice,['Any','Up to K20','Up to K50'],MaxPrice)}</div>
- <div className={styles.planGrid}>{plans.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())&&(category==='All categories'||p.category===category)&&(validity==='Any'||validity===p.days+' days')&&(maxPrice!=='Up to K20'||p.price<=2000)).map(p=><button type="button" key={p.id} aria-pressed={p.id===plan} aria-label={p.name+' · '+money(p.price)} onClick={()=>{Plan(p.id);requestAnimationFrame(()=>document.getElementById('plan-details')?.scrollIntoView({block:'nearest'}));}}><Icon name="Plans"/><span><b>{p.name}</b><small>{p.data} · {p.days} days</small></span><strong>{money(p.price)}</strong></button>)}</div>
- {selectedPlan&&<article className={styles.subcard} id="plan-details"><h3>{selectedPlan.name}</h3><p>{selectedPlan.data} · {selectedPlan.days} days · {money(selectedPlan.price)}</p>{shortfall?<><p>Airtime shortfall: <b>{money(shortfall)}</b></p>{primary('Recharge this service',()=>recharge('topup',{returnPlan:selectedPlan.id,form:{...clean,amount:String(selectedPlan.price/100)}}))}</>:primary('Review plan purchase',()=>start({kind:'plan',plan:selectedPlan.id}))}</article>}</>}</section>}
+ {section==='Usage'&&<section className={styles.card}><h2>Usage: {a.name}</h2><p>{a.usage}</p><h3>Active add-ons</h3>{a.addOns.length?a.addOns.map((p,i)=><p key={i}><b>{p.name}</b>{p.data&&' · '+p.data}{p.expires&&' · Expires '+p.expires}</p>):<p>No active add-ons.</p>}</section>}
+ {section==='Plans'&&(prepaid?<Catalogue filters={view} setFilter={setCatalogueFilter} onChoose={offer=>go('Plan details',{plan:offer.id,query})} onAirtime={showAirtime}/>:<section className={styles.card}><h2>Plans</h2><p>Select a prepaid service to see eligible bundles.</p></section>)}
+ {section==='Airtime cards'&&(prepaid?<Catalogue airtime filters={view} setFilter={setCatalogueFilter} onChoose={offer=>recharge('topup',{form:{...clean,amount:String(offer.amount)}})}/>:<section className={styles.card}><h2>Airtime cards</h2><p>Select a prepaid service to top up.</p></section>)}
+ {section==='Plan details'&&selectedPlan&&<section className={styles.card}>
+  <p className={styles.eyebrow}>{planCategories[selectedPlan.category]}</p>
+  <h2>{selectedPlan.name}</h2>
+  <p className={styles.checkoutTotal}>{money(selectedPlan.price)}</p>
+  <dl>
+   {selectedPlan.data&&<><dt>Includes</dt><dd>{selectedPlan.data}</dd></>}
+   {selectedPlan.validity&&<><dt>Validity</dt><dd>{selectedPlan.validity}</dd></>}
+   <dt>Service</dt><dd>{a.name} · {fmtNumber(a.number)}</dd>
+   <dt>Airtime balance</dt><dd>{money(a.balance)}</dd>
+  </dl>
+  {selectedPlan.features?.length>0&&<ul>{selectedPlan.features.map(f=><li key={f}>{f}</li>)}</ul>}
+  {shortfall?<><p>Airtime shortfall: <b>{money(shortfall)}</b></p>{funding.loanRepayment>0&&<p>Outstanding Loan Me repayment: <b>{money(funding.loanRepayment)}</b></p>}{primary('Recharge this service',()=>recharge('topup',{returnPlan:selectedPlan.id,form:{...clean,amount:String(funding.topup/100)}}))}</>:primary('Review plan purchase',()=>start({kind:'plan',plan:selectedPlan.id}))}
+ </section>}
  {section==='Billing'&&<section className={styles.card}><h2>Billing</h2>{prepaid?<><p>Prepaid balances are managed in Recharge.</p>{primary('Open Recharge',()=>recharge())}</>:<><h3>{a.balance?money(a.balance)+' due':'Paid in full'}</h3>{a.balance>0&&<>{choice('Payment method',form.method==='USSD'?'Card':form.method,['Card','BSP Pay'],v=>setField('method',v))}{primary('Review bill payment',()=>start({kind:'bill',method:form.method==='USSD'?'Card':form.method}))}</>}<h3>Statements</h3><div className={styles.actions}>{['November 2026','October 2026'].map(m=><button key={m} onClick={()=>Month(m)}>{m}</button>)}</div>{month&&<article className={styles.subcard}><h3>{month} statement</h3><p>{a.name} · {a.number} · {a.type}</p><p>Sample subscription charges: {money(a.type===types[1]?8500:12000)}</p>{button('Download statement',()=>download('statement-'+a.number+'-'+month+'.txt',a.name+' · '+a.number+'\n'+month+'\nSample subscription: '+money(a.type===types[1]?8500:12000)))}</article>}</>}</section>}
  {section==='Activity'&&<section className={styles.card}><h2>Activity</h2><div className={styles.actions}>{choice('Service filter',scope,['Current service','All services'],Scope)}{choice('Status filter',filter,['All statuses','Completed','Pending','Declined'],Filter)}</div>{s.receipts.filter(r=>(scope==='All services'||r.service===a.number)&&(filter==='All statuses'||filter.toLowerCase()===r.status)).map(r=><article className={styles.subcard} key={r.reference}><b>{r.label} · {money(r.total)}</b><p>{r.reference} · {status(r)}</p>{button('Open receipt',()=>openView({...view,receipt:r}))}</article>)}{!s.receipts.some(r=>(scope==='All services'||r.service===a.number)&&(filter==='All statuses'||filter.toLowerCase()===r.status))&&<p>No matching transactions.</p>}</section>}
  {section==='My account'&&<section className={styles.card}><h2>My account</h2><h3>My services</h3>{s.services.map(x=><article className={styles.subcard} key={x.number}><b>{x.name}</b><p>{x.type} · {x.number}</p><div className={styles.actions}>{x.number===a.number?<span>Active service</span>:button('Use service',()=>select(x.number))}{x.number!=='70000001'&&button('Unlink '+x.name,()=>Ask({kind:'unlink',item:x}))}</div></article>)}{button('Link a service',()=>Draft({number:'',name:'',type:types[0],billing:'Online',code:'',sent:false}))}

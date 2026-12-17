@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {seed, review, confirm} from '../app/selfcare/model.mjs';
+import {seed, review, confirm, planFunding, plans} from '../app/selfcare/model.mjs';
 const prepaid='70000001', work='70000002';
 const tx=(state,kind,fields={},outcome='completed')=>confirm(state,review(state,{kind,service:prepaid,...fields}),outcome);
 test('weekly data debits airtime; monthly shortfall and top up preserve service',()=>{
@@ -30,4 +30,15 @@ test('validation and offline record nothing; declined and pending never apply',(
  const d=tx(s,'topup',{amount:'10',method:'Card'},'declined'); assert.equal(d.services[0].balance,2450);
  let p=tx(d,'topup',{amount:'10',method:'Card'},'pending'); assert.equal(p.services[0].balance,2450); assert.equal(p.receipts[0].status,'pending');
  assert.throws(()=>tx(p,'topup',{amount:'10',method:'Card'}),/already pending/);
+});
+
+test('website bundle top-up covers a balance shortfall and any Loan Me repayment',()=>{
+ const plan=plans.find(p=>p.id==='gutpela-30-day-k50');
+ const s=tx(seed(),'loan',{amount:'3',terms:true});
+ const funds=planFunding(plan,s.services[0]);
+ assert.deepEqual(funds,{shortfall:2250,loanRepayment:330,topup:2580});
+ const next=tx(s,'topup',{amount:String(funds.topup/100),method:'Card',returnPlan:plan.id});
+ assert.equal(next.services[0].balance,5000);
+ assert.equal(next.services[0].debt,0);
+ assert.equal(review(next,{kind:'plan',service:prepaid,plan:plan.id}).details,'40GB · 30 Days');
 });
