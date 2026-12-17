@@ -43,3 +43,8 @@ Run `node tests/browser-motion.cjs` on the built demo. It exercises actual tap,
 click and keyboard feedback through the Recharge options and verifies that
 checkout still completes with motion enabled or reduced. Motion is decorative:
 there is no delay before navigation or payment review and no audio or vibration.
+
+Run `node tests/browser-back.cjs` for in-app and browser Back/Forward. It
+checks More → Help → More → Plans, preserves the plan filter and entered
+amount, dismisses Recharge to its launcher, and ensures completed receipts
+never reopen a confirmable review when moving through history.
