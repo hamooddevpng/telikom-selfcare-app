@@ -44,6 +44,14 @@ function download(name,text){const url=URL.createObjectURL(new Blob([text],{type
 function Field({label,children}){return <label className={styles.field}><span>{label}</span>{children}</label>}
 export default function Portal({variant,access}){
  const title=variant==='wantok'?'Wantok':'Raggiana';
+ const [desktopWallpaper,setDesktopWallpaper]=useState(false);
+ useEffect(()=>{
+  const media=window.matchMedia('(min-width: 960px) and (any-hover: hover) and (any-pointer: fine)');
+  const mobile=/Android|iPhone|iPad|iPod|TelikomSelfCareDemo\//i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const update=()=>setDesktopWallpaper(!mobile&&media.matches);
+  update();media.addEventListener('change',update);
+  return ()=>media.removeEventListener('change',update);
+ },[]);
  const [s,S]=useState(seed),[ready,Ready]=useState(false),[section,Section]=useState('Overview'),[error,ErrorText]=useState(''),[notice,Notice]=useState('');
  const navigation=useRef(null), scrollRestore=useRef(0);
  const [kind,Kind]=useState('topup'),[form,Form]=useState(clean),[tx,Tx]=useState(null),[receipt,Receipt]=useState(null),[outcome,Outcome]=useState('completed');
@@ -236,7 +244,8 @@ export default function Portal({variant,access}){
    {reviewPane||receiptPane||rechargePane}
   </div>
  </>;
- return <main onClickCapture={playControlFeedback} className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant}>
+ return <main onClickCapture={playControlFeedback} className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant} data-desktop-wallpaper={desktopWallpaper}>
+  {desktopWallpaper&&<div className={styles.glyphWallpaper} aria-hidden="true"><div className={styles.glyphField}/></div>}
   <div className={styles.appFrame} data-signed-in={signedIn} inert={overlay||undefined}>
    <nav className={styles.variants} aria-label="Dashboard concepts"><a aria-current={variant==='raggiana'?'page':undefined} href="/raggiana">Raggiana</a><a aria-current={variant==='wantok'?'page':undefined} href="/wantok">Wantok</a></nav>
    <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><picture><source media="(prefers-reduced-motion: reduce)" srcSet="/concept-art/logo-light.svg"/><img className={styles.brand} src="/concept-art/logo-light-animated.svg" alt="Telikom"/></picture></button><div>
