@@ -42,7 +42,7 @@ function restoreDemoView(view){
 const labelStatus={completed:'Completed',declined:'Declined · No charge',pending:'Awaiting confirmation'};
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function Field({label,children}){return <label className={styles.field}><span>{label}</span>{children}</label>}
-export default function Portal({variant,access}){
+export default function Portal({variant,access,initialSection='Overview'}){
  const title=variant==='wantok'?'Wantok':'Raggiana';
  const [desktopWallpaper,setDesktopWallpaper]=useState(false);
  useEffect(()=>{
@@ -52,7 +52,7 @@ export default function Portal({variant,access}){
   update();media.addEventListener('change',update);
   return ()=>media.removeEventListener('change',update);
  },[]);
- const [s,S]=useState(seed),[ready,Ready]=useState(false),[section,Section]=useState('Overview'),[error,ErrorText]=useState(''),[notice,Notice]=useState('');
+ const [s,S]=useState(seed),[ready,Ready]=useState(false),[section,Section]=useState(initialSection),[error,ErrorText]=useState(''),[notice,Notice]=useState('');
  const navigation=useRef(null), scrollRestore=useRef(0);
  const [kind,Kind]=useState('topup'),[form,Form]=useState(clean),[tx,Tx]=useState(null),[receipt,Receipt]=useState(null),[outcome,Outcome]=useState('completed');
  const [plan,Plan]=useState(null),[returnPlan,ReturnPlan]=useState(null),[query,Query]=useState(''),[validity,Validity]=useState('Any'),[maxPrice,MaxPrice]=useState('Any'),[category,Category]=useState(initialFilters.category),[sort,Sort]=useState(initialFilters.sort);
@@ -150,7 +150,7 @@ export default function Portal({variant,access}){
    let next=registering&&!matched?link(s,{number,name:'My mobile '+number.slice(-2),type:types[0],code:'123456'}):{...s,active:number};
    if(registering)next={...next,profile:{...next.profile,name:auth.name.trim()}};
    S({...next,signedIn:true});Account(next.profile);AuthOpen(false);Auth(authInitial);
-   if(access)window.history.replaceState(window.history.state,'','/'+variant);
+   if(access)window.history.replaceState(window.history.state,'','/');
    go('My account');Notice(registering?'Demo account is ready.':'My services are ready.');
   });
  };
@@ -161,8 +161,8 @@ export default function Portal({variant,access}){
   </aside>
   <section className={styles.accessPanel}>
    <nav className={styles.accessSwitch} aria-label="Account access">
-    <a href={'/'+variant+'/sign-in'} aria-current={!registering?'page':undefined}>Sign in</a>
-    <a href={'/'+variant+'/sign-up'} aria-current={registering?'page':undefined}>Sign up</a>
+    <a href="/sign-in" aria-current={!registering?'page':undefined}>Sign in</a>
+    <a href="/sign-up" aria-current={registering?'page':undefined}>Sign up</a>
    </nav>
    <h1>{registering?'Create your account':recovering?'Recover access':'Sign in'}</h1>
    <form onSubmit={submitAuth} noValidate>
@@ -247,7 +247,6 @@ export default function Portal({variant,access}){
  return <main onClickCapture={playControlFeedback} className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant} data-desktop-wallpaper={desktopWallpaper}>
   {desktopWallpaper&&<div className={styles.glyphWallpaper} aria-hidden="true"><div className={styles.glyphField}/></div>}
   <div className={styles.appFrame} data-signed-in={signedIn} inert={overlay||undefined}>
-   <nav className={styles.variants} aria-label="Dashboard concepts"><a aria-current={variant==='raggiana'?'page':undefined} href="/raggiana">Raggiana</a><a aria-current={variant==='wantok'?'page':undefined} href="/wantok">Wantok</a></nav>
    <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><picture><source media="(prefers-reduced-motion: reduce)" srcSet="/concept-art/logo-light.svg"/><img className={styles.brand} src="/concept-art/logo-light-animated.svg" alt="Telikom"/></picture></button><div>
     {signedIn&&<button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button>}
    </div></header>

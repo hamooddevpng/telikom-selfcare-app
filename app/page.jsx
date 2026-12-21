@@ -1,2 +1,2 @@
-import { redirect } from 'next/navigation';
-export default function Home() { redirect('/raggiana'); }
+import Portal from './selfcare/portal.jsx';
+export default function Home(){return <Portal variant="wantok"/>;}

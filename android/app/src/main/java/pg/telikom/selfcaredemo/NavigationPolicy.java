@@ -6,11 +6,11 @@ import java.util.regex.Pattern;
 final class NavigationPolicy {
     static final String HOST = "telikom-selfcare-demo.onrender.com";
     static final String ORIGIN = "https://" + HOST;
-    static final String HOME = ORIGIN + "/wantok";
+    static final String HOME = ORIGIN + "/";
     enum Route { IN_APP, BROWSER, DIAL, BLOCK }
 
     private static final Pattern SCREEN =
-            Pattern.compile("/(?:wantok|raggiana)(?:/sign-(?:in|up))?/?");
+            Pattern.compile("/(?:(?:wantok|raggiana)(?:/(?:sign-in|sign-up|recharge|plans|activity|more|account|usage|help|airtime-cards))?|sign-in|sign-up|recharge|plans|activity|more|account|usage|help|airtime-cards)/?");
     private static final Pattern RECEIPT = Pattern.compile("DEMO-[0-9]{5,12}\\.txt");
 
     private NavigationPolicy() {}

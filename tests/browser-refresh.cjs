@@ -22,7 +22,7 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
    await refresh();await heading('K50 Gutpela Data');
    await button('Recharge this service').click();await heading('Top up airtime');
    await refresh();await heading('Top up airtime');
-   assert.equal(new URL(p.url()).searchParams.get('screen'),'recharge');
+   assert.equal(new URL(p.url()).pathname,'/recharge');
    assert.ok(await nav('Home').evaluate(el=>{
     const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
     return hit===el||el.contains(hit);

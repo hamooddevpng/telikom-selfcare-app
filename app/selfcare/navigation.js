@@ -1,3 +1,4 @@
+import {initialSectionForPath,pathForView} from './routes.mjs';
 const marker='__telikomView';
 const storageKey=(scope,session)=>'telikom-tab-v1:'+scope+':'+session;
 const sampleCode=x=>x==='111122223333'?x:'';
@@ -23,18 +24,17 @@ export function connectNavigation(initial,show,{scope,restore}){
   if(record?.entries?.some(([id])=>id===previousMarker.id))saved=record;
  }}catch{}
  const session=saved?previousMarker.session:Math.random().toString(36).slice(2);
- const onConcept=window.location.pathname==='/'+scope;
- const direct=onConcept&&new URLSearchParams(window.location.search).get('screen')==='recharge';
+ const path=window.location.pathname;
+ const direct=path==='/recharge'||new URLSearchParams(window.location.search).get('screen')==='recharge';
+ const initialView={...initial,section:direct?'Recharge':initialSectionForPath(path)};
  let current=saved?previousMarker.id:0,serial=saved?saved.serial:0,moving=false,restoring=Boolean(saved||direct);
  const views=saved?new Map(saved.entries.map(([id,entry])=>[id,{...entry,view:restore(entry.view)}])):
-  new Map([[0,{previous:null,view:direct?{...initial,section:'Recharge'}:initial}]]);
+  new Map([[0,{previous:null,view:initialView}]]);
  const state=id=>({...window.history.state,[marker]:{scope,session,id}});
  const url=view=>{
   const next=new URL(window.location.href);
-  if(next.pathname==='/'+scope){
-   if(view.section==='Recharge')next.searchParams.set('screen','recharge');
-   else next.searchParams.delete('screen');
-  }
+  next.pathname=pathForView(view,next.pathname);
+  next.searchParams.delete('screen');
   return next.pathname+next.search+next.hash;
  };
  let lastWritten;
@@ -85,7 +85,7 @@ export function connectNavigation(initial,show,{scope,restore}){
    let target=current,steps=0;
    while(steps<count&&views.get(target).previous!==null){target=views.get(target).previous;steps++;}
    if(!steps){
-    if(views.get(current).view.section!=='Overview')this.open(initial,{replace:true});
+    if(views.get(current).view.section!=='Overview')this.open({...initial,section:'Overview'},{replace:true});
     return;
    }
    moving=true;

@@ -6,7 +6,7 @@ import org.junit.Test;
 
 public class NavigationPolicyTest {
     @Test public void ownsOnlyCurrentDemoScreens() {
-        for (String path : new String[]{"/wantok", "/raggiana?screen=recharge", "/wantok/sign-in",
+        for (String path : new String[]{"/", "/recharge", "/sign-in", "/sign-up", "/plans", "/account", "/wantok", "/raggiana?screen=recharge", "/wantok/sign-in",
                 "/raggiana/sign-up", "/wantok/sign-up/"}) {
             assertEquals(IN_APP, NavigationPolicy.route(NavigationPolicy.ORIGIN + path, false));
         }

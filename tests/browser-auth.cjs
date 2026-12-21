@@ -4,13 +4,13 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
  try{
-  for(const width of [360,390,1024,1440])for(const variant of ['raggiana','wantok']){
+  for(const width of [360,390,1024,1440])for(const variant of ['wantok']){
    const page=await browser.newPage({viewport:{width,height:width<=390?760:900},isMobile:width<=390,hasTouch:width<=390,reducedMotion:'reduce'});
    const errors=[];page.on('pageerror',e=>errors.push(String(e)));
    const button=name=>page.getByRole('button',{name,exact:true});
    const visible=target=>target.waitFor({state:'visible',timeout:6500});
    const open=async(mode)=>{
-    const response=await page.goto(base+'/'+variant+'/'+mode);
+    const response=await page.goto(base+'/'+mode);
     assert.equal(response.status(),200,'direct '+mode+' route must render');
     await visible(page.getByRole('heading',{name:mode==='sign-up'?'Create your account':'Sign in',exact:true}));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no horizontal overflow');
@@ -24,7 +24,7 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
    await page.getByLabel('Demo code',{exact:true}).fill('123456');
    await button('Verify and continue').click();
    await visible(page.getByText('My services',{exact:true}));
-   assert.equal(new URL(page.url()).pathname,'/'+variant);
+   assert.equal(new URL(page.url()).pathname,'/account');
    await open('sign-up');
    await page.getByLabel('Full name',{exact:true}).fill('Demo Reviewer');
    await button('Get demo code').click();
