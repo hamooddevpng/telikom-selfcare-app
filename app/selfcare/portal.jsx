@@ -10,6 +10,11 @@ import {categories as planCategories,initialFilters} from './website-catalogue.m
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
 const primaryNav=[['Overview','Home'],['Recharge','Recharge'],['Plans','Plans'],['Activity','Activity'],['More','More']];
 const menuRows=[['Account','My account','Switch, link and manage your services'],['Usage','Usage','See data and active bundles'],['Help','Help centre','FAQs and Telikom support']];
+const sectionIcons=Object.fromEntries([
+ ...primaryNav,
+ ...menuRows.map(([icon,page])=>[page,icon]),
+ ['Plan details','Plans'],['Comparison','Plans'],['Airtime cards','Voucher'],
+]);
 const fmtNumber=n=>'+675 '+n.slice(0,4)+' '+n.slice(4);
 const kindNames={topup:'Top up',voucher:'Voucher',loan:'Loan Me',power:'GetPawa',transfer:'Transfer'};
 const clean={amount:'10',method:'Card',code:'',meter:'',recipient:'',terms:false};
@@ -54,6 +59,9 @@ export default function Portal({variant,access,initialSection='Overview'}){
  },[]);
  const [s,S]=useState(seed),[ready,Ready]=useState(false),[section,Section]=useState(initialSection),[error,ErrorText]=useState(''),[notice,Notice]=useState('');
  const navigation=useRef(null), scrollRestore=useRef(0);
+ const pendingView=useRef(null);
+ const visibleSection=useRef(initialSection);
+ const [transition,setTransition]=useState(null);
  const [kind,Kind]=useState('topup'),[form,Form]=useState(clean),[tx,Tx]=useState(null),[receipt,Receipt]=useState(null),[outcome,Outcome]=useState('completed');
  const [plan,Plan]=useState(null),[returnPlan,ReturnPlan]=useState(null),[query,Query]=useState(''),[validity,Validity]=useState('Any'),[maxPrice,MaxPrice]=useState('Any'),[category,Category]=useState(initialFilters.category),[sort,Sort]=useState(initialFilters.sort);
  const [comparing,Comparing]=useState(false),[compareIds,CompareIds]=useState([]),[compareType,CompareType]=useState('plans'),[catalogueFilters,CatalogueFilters]=useState(false);
@@ -66,6 +74,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
  const a=s.services.find(x=>x.number===s.active)??s.services[0], prepaid=a.type===types[0];
  const view={section,kind,form,tx,receipt,outcome,plan,returnPlan,query,validity,maxPrice,category,sort,comparing,compareIds,compareType,catalogueFilters,filter,scope};
  function showView(next){
+  visibleSection.current=next.section;
   scrollRestore.current=next.scroll??0;
   Section(next.section);Kind(next.kind);Form(next.form);Tx(next.tx);Receipt(next.receipt);
   Outcome(next.outcome);Plan(next.plan);ReturnPlan(next.returnPlan);Query(next.query);
@@ -74,16 +83,42 @@ export default function Portal({variant,access,initialSection='Overview'}){
   ErrorText('');Notice('');Ask(null);
  }
  useEffect(()=>{
-  const nav=connectNavigation(view,showView,{scope:variant,restore:restoreDemoView});
+   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+   let listening=false;
+   function onNavigate(next){
+    if(!listening||reducedMotion.matches||visibleSection.current===next.section){
+     pendingView.current=null;
+     setTransition(null);
+     showView(next);
+     return;
+    }
+    pendingView.current=next;
+    setTransition(previous=>previous?.phase==='cover' ? previous : {phase:'cover'});
+   }
+   const nav=connectNavigation(view,onNavigate,{scope:variant,restore:restoreDemoView});
+   listening=true;
   navigation.current=nav;
-  return ()=>{nav.disconnect();navigation.current=null;};
+   return ()=>{nav.disconnect();navigation.current=null;pendingView.current=null;};
  },[]);
- useEffect(()=>{navigation.current?.save(view);});
+ useEffect(()=>{if(!pendingView.current)navigation.current?.save(view);});
+ function finishTransitionStage(){
+  if(transition.phase==='cover'){
+   const next=pendingView.current;
+   pendingView.current=null;
+   if(!next){setTransition(null);return;}
+   showView(next);
+   const icon=next.section==='Comparison'&&next.compareType==='airtime' ? 'Voucher' : sectionIcons[next.section];
+   setTransition({phase:'reveal',icon});
+  }else{
+   setTransition(null);
+  }
+ }
  const openView=(next,options)=>{
+  if(transition)return;
   if(navigation.current){navigation.current.save({...view,scroll:window.scrollY});navigation.current.open({...next,scroll:0},options);}
   else showView(next);
  };
- const back=()=>navigation.current?.back();
+ const back=()=>{if(!transition)navigation.current?.back();};
  const go=(next,patch={})=>{
   if(next===section&&!tx&&!receipt&&!Object.keys(patch).length)return;
   openView({...view,section:next,tx:null,receipt:null,query:'',...patch});
@@ -291,5 +326,10 @@ export default function Portal({variant,access,initialSection='Overview'}){
    </div>
   </div>
   {overlay&&<div className={styles.scrim} onClick={e=>{if(e.target===e.currentTarget)closeFlow();}}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={flowName}>{flowContents}</section></div>}
+  {transition&&<div className={styles.pageTransition} data-phase={transition.phase} aria-hidden="true">
+   <div className={styles.transitionPanel} data-side="left"/>
+   <div className={styles.transitionPanel} data-side="right" onAnimationEnd={finishTransitionStage}/>
+   {transition.icon&&<div className={styles.transitionIcon}><Icon name={transition.icon} size={128}/></div>}
+  </div>}
  </main>;
 }
