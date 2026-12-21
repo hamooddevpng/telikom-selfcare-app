@@ -406,11 +406,11 @@
  .shell[data-desktop-wallpaper=true]{position:relative;isolation:isolate;background:var(--body)}
  .shell[data-desktop-wallpaper=true] .appFrame{position:relative;z-index:1;background:transparent}
  .shell[data-desktop-wallpaper=true] .variants{background:transparent}
- .glyphWallpaper{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.03}
+ .glyphWallpaper{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.06}
  .glyphField{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%) rotate(-45deg)}
  .glyphField::before,.glyphField::after{content:"";position:absolute;inset:0;background-image:url('/concept-art/wantok-wallpaper-row.svg');background-repeat:repeat;background-size:1680px 112px;animation:glyphDriftForward 168s linear infinite}
  .glyphField::after{background-position:70px 56px;animation-name:glyphDriftReverse}
- .shell[data-theme=dark] .glyphWallpaper{opacity:.03;filter:brightness(1.8)}
+ .shell[data-theme=dark] .glyphWallpaper{opacity:.06;filter:brightness(1.8)}
  @keyframes glyphDriftForward{from{background-position:0 0}to{background-position:1680px 0}}
  @keyframes glyphDriftReverse{from{background-position:70px 56px}to{background-position:-1610px 56px}}
  @media(prefers-reduced-motion:reduce){.glyphField::before,.glyphField::after{animation:none!important}}
@@ -459,4 +459,17 @@
  .topBanner[data-overview=true] .bannerImage img{object-position:center 0%}
  .appFrame[data-signed-in=true]:has(.topBanner[data-overview=true]) .nav{min-height:calc(100dvh - 72px - clamp(235px,22vw,310px))}
  .appFrame[data-signed-in=true]:has(.topBanner[data-overview=true]) .dashboardContent{margin-top:18px}
+}
+
+/* Wide desktop only: preserve animated wallpaper and add large cultural side illustrations. */
+@media(min-width:960px) and (any-hover:hover) and (any-pointer:fine){
+ .shell[data-desktop-wallpaper=true]{--width:min(1540px,96vw)}
+ .shell[data-desktop-wallpaper=true] .wrap{max-width:1180px}
+}
+@media(min-width:1440px) and (any-hover:hover) and (any-pointer:fine){
+ .shell[data-desktop-wallpaper=true]{--width:min(1540px,calc(100vw - 240px))}
+ .shell[data-desktop-wallpaper=true]::before,.shell[data-desktop-wallpaper=true]::after{content:"";position:fixed;top:19vh;bottom:4vh;width:clamp(105px,calc((100vw - min(1540px,100vw - 240px))/2 - 12px),220px);z-index:0;pointer-events:none;background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.18}
+ .shell[data-desktop-wallpaper=true]::before{left:6px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20540%22%20fill%3D%22none%22%20color%3D%22%230066cc%22%20stroke%3D%22%230066cc%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(12%2012)%20scale(3.2)%22%3E%3Cpath%20d%3D%22M25%204C12%204%206%2015%207%2028c1%2015%209%2024%2018%2028%209-4%2017-13%2018-28C44%2015%2038%204%2025%204Z%20M25%209v34%20M11%2020q7-7%2013%200-6%208-13%200Zm15%200q7-7%2013%200-6%208-13%200ZM20%2034l5-9%205%209-5%203-5-3ZM16%2042q9-6%2018%200-9%209-18%200ZM13%2013l5-4m14%200%205%204M12%2030l5%203m16%200%205-3M18%2049l7%204%207-4%22%2F%3E%3Cpath%20d%3D%22M5%2015l-3%208%203%2014m40-22%203%208-3%2014M11%208l5-5m23%205-5-5%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(27%20190)%20scale(2.7)%22%3E%3Cpath%20d%3D%22M15%205h20l-2%2010c12%209%2014%2019%209%2029-4%208-12%2012-17%2012S12%2052%208%2044c-5-10-3-20%209-29L15%205ZM15%209h20M13%2019h24M8%2028h34M7%2036h36M12%2047h26M18%2053h14M11%2029l7%207%207-7%207%207%207-7M12%2037l7%209%206-9%206%209%207-9M18%2015l7%204%207-4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(12%20368)%20scale(3.2)%22%3E%3Cpath%20d%3D%22M25%204q16%207%2016%2022%200%2016-16%2029Q9%2042%209%2026%209%2011%2025%204ZM25%2010q-10%207-10%2016%200%2010%2010%2020%2010-10%2010-20%200-9-10-16ZM25%2017l-6%209%206%209%206-9-6-9ZM25%204v13m0%2018v20M9%2026h10m12%200h10M13%2013l5%206m19-6-5%206M13%2040l5-6m19%206-5-6%22%2F%3E%3Cpath%20d%3D%22M5%208v45m40-45v45M3%2012h4m-4%2011h4m-4%2011h4m-4%2011h4m36-33h4m-4%2011h4m-4%2011h4m-4%2011h4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+ .shell[data-desktop-wallpaper=true]::after{right:6px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20540%22%20fill%3D%22none%22%20color%3D%22%230066cc%22%20stroke%3D%22%230066cc%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(12%2012)%20scale(3.2)%22%3E%3Cpath%20d%3D%22M6%2027q12-5%2017-18%203%209%209%2014l7-7%206%201-6%205q1%2013-13%2016C17%2040%209%2034%206%2027ZM25%2036C24%2048%2015%2055%203%2057m24-20C29%2049%2022%2057%2012%2059m19-22C36%2048%2031%2055%2023%2060M10%2027q9%202%2015-7M16%2031q8%201%2013-6M28%2033l4-4%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2219%22%20r%3D%22.8%22%20fill%3D%22currentColor%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(27%20190)%20scale(2.7)%22%3E%3Cpath%20d%3D%22M25%204c-11%200-19%209-19%2023s8%2025%2019%2029c11-4%2019-15%2019-29S36%204%2025%204ZM25%207v45M12%2017l6-6%205%206-5%205-6-5Zm15%200%205-6%206%206-6%205-5-5ZM11%2028q7-6%2012%201-6%208-12-1Zm16%201q5-7%2012-1-6%209-12%201ZM19%2039l6-7%206%207-6%204-6-4ZM15%2047l10%206%2010-6M8%2011l-5%207m39-7%205%207%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(12%20368)%20scale(3.2)%22%3E%3Cpath%20d%3D%22M5%208h40v44H5zM10%2013h30v34H10zM10%2013l15%2017%2015-17M10%2047l15-17%2015%2017M5%208l5%205m35-5-5%205M5%2052l5-5m35%205-5-5M16%2013l9%2011%209-11M16%2047l9-11%209%2011M10%2022l7%208-7%208m30-16-7%208%207%208%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+ .shell[data-desktop-wallpaper=true][data-theme=dark]::before,.shell[data-desktop-wallpaper=true][data-theme=dark]::after{filter:brightness(1.8);opacity:.22}
 }
