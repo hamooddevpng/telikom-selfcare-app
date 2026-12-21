@@ -43,7 +43,7 @@ const labelStatus={completed:'Completed',declined:'Declined · No charge',pendin
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function Field({label,children}){return <label className={styles.field}><span>{label}</span>{children}</label>}
 export default function Portal({variant,access,initialSection='Overview'}){
- const title=variant==='wantok'?'Wantok':'Raggiana';
+ const title='Wantok';
  const [desktopWallpaper,setDesktopWallpaper]=useState(false);
  useEffect(()=>{
   const media=window.matchMedia('(min-width: 960px) and (any-hover: hover) and (any-pointer: fine)');
@@ -205,11 +205,6 @@ export default function Portal({variant,access,initialSection='Overview'}){
   onComparison:()=>go('Comparison',{query,compareType:section==='Airtime cards'?'airtime':'plans'})};
  const filledCatalogue=signedIn&&prepaid&&['Plans','Airtime cards'].includes(section);
  const overview=<>
-  <section className={styles.hero} data-variant={variant}>
-   <Artwork variant={variant}/>
-   <div className={styles.heroText}><span>Your Telikom</span><h1>{title}</h1></div>
-   <span className={styles.artCaption}>Papua New Guinea</span>
-  </section>
   <div className={styles.dashboardContent}>
    <section className={styles.balanceBoard} aria-label="Service balance">
     <div className={styles.airtime}><div className={styles.servicePick}><Icon name="Account" size={16}/><span aria-hidden="true"><b>{a.name}</b><small>{fmtNumber(a.number)}</small></span><Icon name="Chevron" size={14}/>{servicePicker}</div> {prepaid?<><span>Airtime balance</span><strong>{money(a.balance)}</strong>
@@ -247,9 +242,16 @@ export default function Portal({variant,access,initialSection='Overview'}){
  return <main onClickCapture={playControlFeedback} className={styles.shell} data-theme={s.dark?'dark':'light'} data-variant={variant} data-desktop-wallpaper={desktopWallpaper}>
   {desktopWallpaper&&<div className={styles.glyphWallpaper} aria-hidden="true"><div className={styles.glyphField}/></div>}
   <div className={styles.appFrame} data-signed-in={signedIn} inert={overlay||undefined}>
-   <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><picture><source media="(prefers-reduced-motion: reduce)" srcSet="/concept-art/logo-light.svg"/><img className={styles.brand} src="/concept-art/logo-light-animated.svg" alt="Telikom"/></picture></button><div>
+   <div className={styles.topBanner} data-overview={signedIn&&section==='Overview'}>
+    <div className={styles.bannerImage} data-artwork="wantok" aria-hidden="true"><img alt="" src="/demo-art/wide" fetchPriority="high"/></div>
+    <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><picture><source media="(prefers-reduced-motion: reduce)" srcSet="/concept-art/logo-light.svg"/><img className={styles.brand} src="/concept-art/logo-light-animated.svg" alt="Telikom"/></picture></button><div>
     {signedIn&&<button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button>}
    </div></header>
+    {signedIn&&section==='Overview'&&<section className={styles.hero} data-variant="wantok">
+     <div className={styles.heroText}><span>Your Telikom</span><h1>{title}</h1></div>
+     <span className={styles.artCaption}>Papua New Guinea</span>
+    </section>}
+   </div>
    {signedIn&&mainNav}
    <div className={styles.appContent}>
    {!signedIn&&section!=='Help centre'?authPane:rechargePage?<section className={styles.rechargePage} aria-label={flowName}>{flowContents}</section>:signedIn&&section==='Overview'?overview:
