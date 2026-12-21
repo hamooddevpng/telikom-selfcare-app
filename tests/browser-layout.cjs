@@ -14,18 +14,21 @@ const variants=['raggiana','wantok'];
     const button=(name,scope=page)=>scope.getByRole('button',{name,exact:true});
     const nav=name=>button(name,page.getByRole('navigation',{name:'Self-Care',exact:true}));
     const show=loc=>loc.waitFor({state:'visible',timeout:7000});
-    const artwork=()=>page.locator('[data-artwork] img').evaluateAll(nodes=>nodes.every(i=>i.complete&&i.naturalWidth>0));
+    const artwork=()=>page.locator('[data-artwork] img').evaluateAll(nodes=>nodes.length>0&&nodes.every(i=>i.complete&&i.naturalWidth>0));
     const text=txt=>page.getByText(txt,{exact:true});
     const dialog=()=>page.getByRole('dialog').or(page.getByRole('region',{name:/^(Recharge|Review transaction|Transaction receipt)$/}));
     await page.goto(base+'/'+variant,{waitUntil:'networkidle'});
-    await show(page.getByRole('heading',{name:variant==='wantok'?'Wantok':'Raggiana',exact:true}));
+    await show(page.getByRole('heading',{name:'Wantok',exact:true}));
+    assert.equal(new URL(page.url()).pathname,'/','old route redirects to the sole portal');
+    assert.equal(await page.locator('header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','navbar is transparent');
+    assert.equal(await page.locator('header').evaluate(el=>el.parentElement.querySelector('img[src="/demo-art/wide"]')!==null),'navbar shares wide Wantok banner');
     assert.equal(await artwork(),true,variant+' artwork loaded');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no horizontal overflow');
     for(const tab of ['Home','Recharge','Plans','Activity','More']){const box=await nav(tab).boundingBox();assert.ok(box&&box.y>=0&&box.y+box.height<=page.viewportSize().height,tab+' fixed and visible');}
     if(width>=1024){
      const n=await page.getByRole('navigation',{name:'Self-Care',exact:true}).boundingBox();
-     const h=await page.getByRole('heading',{name:variant==='wantok'?'Wantok':'Raggiana',exact:true}).boundingBox();
-     assert.ok(n.width>=170&&n.width<=260&&n.x+n.width<h.x,'desktop has a dedicated navigation sidebar');
+     const h=await page.getByRole('heading',{name:'Wantok',exact:true}).boundingBox();
+     assert.ok(n.width>=170&&n.width<=260&&n.y>=h.y+h.height,'desktop has a dedicated navigation sidebar');
      const balance=await page.getByRole('region',{name:'Service balance'}).boundingBox();
      const quick=await page.getByRole('heading',{name:'Quick actions'}).boundingBox();
      assert.ok(balance.x+balance.width<quick.x&&Math.abs(balance.y-quick.y)<42,'desktop balance and quick actions are side by side');

@@ -367,7 +367,7 @@
 .rechargePage .sheetArt .rechargeIllustration>div{padding-top:38px}
 @media(min-width:960px){.rechargePage{padding-block:0 12px}.rechargePage .sheetBody{padding:19px 26px 24px}.rechargePage .sheetArt .rechargeIllustration>div{padding-top:28px}}
 
-/* Desktop web wallpaper: original Raggiana line motifs, two counter-moving layers. */
+/* Desktop web wallpaper: detailed PNG-inspired motifs, two counter-moving layers. */
 .glyphWallpaper{display:none}
 @media(min-width:960px) and (any-hover:hover) and (any-pointer:fine){
  .shell[data-desktop-wallpaper=true]{position:relative;isolation:isolate;background:var(--body)}
@@ -375,11 +375,11 @@
  .shell[data-desktop-wallpaper=true] .variants{background:transparent}
  .glyphWallpaper{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.03}
  .glyphField{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%) rotate(-45deg)}
- .glyphField::before,.glyphField::after{content:"";position:absolute;inset:0;background-image:url('/concept-art/raggiana-wallpaper-row.svg');background-repeat:repeat;background-size:1680px 144px;animation:glyphDriftForward 168s linear infinite}
- .glyphField::after{background-position:70px 72px;animation-name:glyphDriftReverse}
- .shell[data-theme=dark] .glyphWallpaper{opacity:.055;filter:brightness(1.8)}
+ .glyphField::before,.glyphField::after{content:"";position:absolute;inset:0;background-image:url('/concept-art/wantok-wallpaper-row.svg');background-repeat:repeat;background-size:1680px 112px;animation:glyphDriftForward 168s linear infinite}
+ .glyphField::after{background-position:70px 56px;animation-name:glyphDriftReverse}
+ .shell[data-theme=dark] .glyphWallpaper{opacity:.03;filter:brightness(1.8)}
  @keyframes glyphDriftForward{from{background-position:0 0}to{background-position:1680px 0}}
- @keyframes glyphDriftReverse{from{background-position:70px 72px}to{background-position:-1610px 72px}}
+ @keyframes glyphDriftReverse{from{background-position:70px 56px}to{background-position:-1610px 56px}}
  @media(prefers-reduced-motion:reduce){.glyphField::before,.glyphField::after{animation:none!important}}
 }
 
@@ -392,7 +392,7 @@
  --navy:#07558f;--blue:#8cd2fc;--sky:#258fd6;--ink:#edf8ff;--dim:#b5d9ed;
  --line:#365b77;--paper:#122c43;--ice:#193b56;--soft:#24506d;--body:#102638;
 }
-.shell[data-desktop-wallpaper=true] .header{background:linear-gradient(110deg,#07558f,#086aa8)}
+
 .shell[data-desktop-wallpaper=true] .variants a[aria-current=page],
 .shell[data-desktop-wallpaper=true] .primary,
 .shell[data-desktop-wallpaper=true] .quick button:first-child{background:#075b98;border-color:#075b98;color:white}
@@ -403,3 +403,27 @@
 .shell[data-desktop-wallpaper=true] .meterBar i{background:var(--sky)}
 .shell[data-desktop-wallpaper=true] .nav button[aria-current=page]{box-shadow:inset 3px 0 var(--sky)}
 .shell[data-desktop-wallpaper=true] :focus-visible{outline-color:var(--sky)}
+
+/* One continuous photographic masthead. No coloured navbar panel. */
+.topBanner{position:relative;isolation:isolate;overflow:hidden;background:#003b80;color:#fff}
+.bannerImage{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.bannerImage img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.bannerImage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,18,38,.24),transparent 32%,transparent 72%,rgba(0,18,38,.18));pointer-events:none}
+.topBanner[data-overview=false] .bannerImage img{height:auto;min-height:100%;object-position:center top}
+.topBanner[data-overview=false] .bannerImage::after{background:linear-gradient(90deg,rgba(0,18,38,.23),transparent 55%,rgba(0,18,38,.12))}
+.shell .topBanner .header{position:relative;z-index:2;background:transparent;color:white}
+.topBanner .brand{filter:drop-shadow(0 1px 3px rgba(0,24,54,.65))}
+.topBanner .header>div button{box-shadow:0 1px 5px rgba(0,24,54,.20)}
+.topBanner .hero{isolation:auto;background:transparent;overflow:visible;margin:0;border-radius:0;min-height:clamp(236px,73vw,380px)}
+.topBanner .heroText{padding-top:12px}
+@media(max-width:689px){.topBanner[data-overview=true] .bannerImage img{object-position:52% top}.topBanner .heroText h1{font-size:clamp(58px,16vw,90px)}}
+@media(min-width:690px) and (max-width:959px){.topBanner .hero{min-height:340px}}
+@media(min-width:960px){
+ .appFrame{grid-template-rows:auto 1fr}
+ .topBanner{grid-column:1/-1;grid-row:1}
+ .topBanner .hero{min-height:clamp(235px,22vw,310px)}
+ .topBanner .heroText{padding-left:35px;padding-top:18px}
+ .topBanner[data-overview=true] .bannerImage img{object-position:center 0%}
+ .appFrame[data-signed-in=true]:has(.topBanner[data-overview=true]) .nav{min-height:calc(100dvh - 72px - clamp(235px,22vw,310px))}
+ .appFrame[data-signed-in=true]:has(.topBanner[data-overview=true]) .dashboardContent{margin-top:18px}
+}
