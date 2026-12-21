@@ -321,3 +321,24 @@
  @keyframes glyphDriftReverse{from{background-position:70px 72px}to{background-position:-1610px 72px}}
  @media(prefers-reduced-motion:reduce){.glyphField::before,.glyphField::after{animation:none!important}}
 }
+
+/* Wantok sky and pale blue glow: desktop web chrome, not the artwork or product cards. */
+.shell[data-desktop-wallpaper=true]{
+ --navy:#07558f;--blue:#075b98;--sky:#258fd6;--ink:#142d43;--dim:#47647a;
+ --line:#c5e1f0;--paper:#fff;--ice:#e8f6fc;--soft:#d7effa;--body:#f0f9fd;
+}
+.shell[data-desktop-wallpaper=true][data-theme=dark]{
+ --navy:#07558f;--blue:#8cd2fc;--sky:#258fd6;--ink:#edf8ff;--dim:#b5d9ed;
+ --line:#365b77;--paper:#122c43;--ice:#193b56;--soft:#24506d;--body:#102638;
+}
+.shell[data-desktop-wallpaper=true] .header{background:linear-gradient(110deg,#07558f,#086aa8)}
+.shell[data-desktop-wallpaper=true] .variants a[aria-current=page],
+.shell[data-desktop-wallpaper=true] .primary,
+.shell[data-desktop-wallpaper=true] .quick button:first-child{background:#075b98;border-color:#075b98;color:white}
+.shell[data-desktop-wallpaper=true] .primary:hover{background:#064877}
+.shell[data-desktop-wallpaper=true] .quick button:not(:first-child) svg{color:var(--blue)}
+.shell[data-desktop-wallpaper=true] .quick button:not(:first-child){border-color:var(--line)}
+.shell[data-desktop-wallpaper=true] .meterBar{background:var(--soft)}
+.shell[data-desktop-wallpaper=true] .meterBar i{background:var(--sky)}
+.shell[data-desktop-wallpaper=true] .nav button[aria-current=page]{box-shadow:inset 3px 0 var(--sky)}
+.shell[data-desktop-wallpaper=true] :focus-visible{outline-color:var(--sky)}
