@@ -13,8 +13,14 @@ const menuRows=[['Account','My account','Switch, link and manage your services']
 const sectionIcons=Object.fromEntries([
  ...primaryNav,
  ...menuRows.map(([icon,page])=>[page,icon]),
- ['Plan details','Plans'],['Comparison','Plans'],['Airtime cards','Voucher'],
+ ['Airtime cards','Voucher'],
 ]);
+function MotionGlyph({name}){
+ return <div className={name==='bird'?styles.flyingBird:styles.turningMask}>
+  {name==='bird'?<svg viewBox="-110 -110 220 220"><path fill="#ff512a" d="M25 0Q-90-56-104 60Q-61-4-27 18Q-90 18-89 90Q-58 37-15 35Q-40 54-38 87Q6 46 25 0"/><path fill="#ffc32e" d="M-91 39Q-46-19 9 9Q-58 4-91 39"/><path fill="#802733" d="M-45 20Q0-25 44-27Q46 24-45 20"/><path fill="#ffd443" d="M21-13Q32-63 67-38L76-22 42 1Z"/><path fill="#00856c" d="M41-28L69-31 76-22 48-4Z"/><circle cx="57" cy="-32" r="4"/><path fill="white" d="M67-35L101-27 72-24"/><g className={styles.flightWing}><path fill="#532138" d="M16 0Q-4-78-83-86L-53-57-80-64-42-32-66-39Q-24 4 16 0"/><path fill="#ad4132" d="M10-5L-53-63Q-6-43 10-5"/></g></svg>:
+   <svg viewBox="-100 -100 200 200"><g id="transitionMaskHalf"><path fill="#ffbe23" d="M0-88L63-55 47 38 0 90Z"/><path fill="#c53124" d="M0-75L52-48 40 33 0 77Z"/><path fill="#172542" d="M4-17L45-38Q41 14 9 6L23 32 4 47Z"/><path fill="white" d="M9-11L37-24Q29 3 9-11M6-55L39-39 6-45Z"/><circle cx="23" cy="-13" r="5"/></g><use href="#transitionMaskHalf" transform="scale(-1 1)"/><path fill="#ffce38" d="M0-40L9 26 0 35-9 26Z"/><path fill="white" d="M-16 48Q0 39 16 48Q0 61-16 48"/></svg>}
+ </div>;
+}
 const fmtNumber=n=>'+675 '+n.slice(0,4)+' '+n.slice(4);
 const kindNames={topup:'Top up',voucher:'Voucher',loan:'Loan Me',power:'GetPawa',transfer:'Transfer'};
 const clean={amount:'10',method:'Card',code:'',meter:'',recipient:'',terms:false};
@@ -107,8 +113,9 @@ export default function Portal({variant,access,initialSection='Overview'}){
    pendingView.current=null;
    if(!next){setTransition(null);return;}
    showView(next);
-   const icon=next.section==='Comparison'&&next.compareType==='airtime' ? 'Voucher' : sectionIcons[next.section];
-   setTransition({phase:'reveal',icon});
+   const icon=sectionIcons[next.section];
+   const glyph=icon ? null : (Math.random()<0.5?'mask':'bird');
+   setTransition({phase:'reveal',icon,glyph});
   }else{
    setTransition(null);
   }
@@ -331,6 +338,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
   {transition&&<div className={styles.pageTransition} data-phase={transition.phase} aria-hidden="true">
    <div className={styles.transitionPanel} data-side="left"/>
    <div className={styles.transitionPanel} data-side="right" onAnimationEnd={finishTransitionStage}/>
+   {transition.glyph&&<MotionGlyph name={transition.glyph}/>}
    {transition.icon&&<div className={styles.transitionIcon}><Icon name={transition.icon} size={128}/></div>}
   </div>}
  </main>;
