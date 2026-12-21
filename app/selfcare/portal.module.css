@@ -406,11 +406,11 @@
  .shell[data-desktop-wallpaper=true]{position:relative;isolation:isolate;background:var(--body)}
  .shell[data-desktop-wallpaper=true] .appFrame{position:relative;z-index:1;background:transparent}
  .shell[data-desktop-wallpaper=true] .variants{background:transparent}
- .glyphWallpaper{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.03}
+ .glyphWallpaper{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.06}
  .glyphField{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%) rotate(-45deg)}
  .glyphField::before,.glyphField::after{content:"";position:absolute;inset:0;background-image:url('/concept-art/wantok-wallpaper-row.svg');background-repeat:repeat;background-size:1680px 112px;animation:glyphDriftForward 168s linear infinite}
  .glyphField::after{background-position:70px 56px;animation-name:glyphDriftReverse}
- .shell[data-theme=dark] .glyphWallpaper{opacity:.03;filter:brightness(1.8)}
+ .shell[data-theme=dark] .glyphWallpaper{opacity:.06;filter:brightness(1.8)}
  @keyframes glyphDriftForward{from{background-position:0 0}to{background-position:1680px 0}}
  @keyframes glyphDriftReverse{from{background-position:70px 56px}to{background-position:-1610px 56px}}
  @media(prefers-reduced-motion:reduce){.glyphField::before,.glyphField::after{animation:none!important}}
