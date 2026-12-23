@@ -6,7 +6,7 @@ import {playControlFeedback} from './motion.js';
 import {connectNavigation} from './navigation.js';
 import {sendAndroidReceipt} from './receipt-platform.mjs';
 import {Catalogue,CatalogueComparison} from './catalogue.jsx';
-import {categories as planCategories,initialFilters} from './website-catalogue.mjs';
+import {categories as planCategories,initialFilters,websitePlans} from './website-catalogue.mjs';
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
 const primaryNav=[['Overview','Home'],['Recharge','Recharge'],['Plans','Plans'],['Activity','Activity'],['More','More']];
 const menuRows=[['Account','My account','Switch, link and manage your services'],['Usage','Usage','See data and active bundles'],['Help','Help centre','FAQs and Telikom support']];
@@ -275,6 +275,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
   filtersOpen:catalogueFilters,onFilters:()=>CatalogueFilters(!catalogueFilters),
   onComparison:()=>go('Comparison',{query,compareType:section==='Airtime cards'?'airtime':'plans'})};
  const filledCatalogue=signedIn&&prepaid&&['Plans','Airtime cards'].includes(section);
+ const desktopPlans=['gutpela-1-day-k3','gutpela-7-day-k10','gutpela-30-day-k50'].map(id=>websitePlans.find(offer=>offer.id===id)).filter(Boolean);
  const overview=<>
   <div className={styles.dashboardContent}>
    <section className={styles.balanceBoard} aria-label="Service balance">
@@ -290,6 +291,24 @@ export default function Portal({variant,access,initialSection='Overview'}){
     <button type="button" data-feedback="power" onClick={()=>recharge('power')}><Icon name="Recharge"/>GetPawa</button>
    </div></section>
    <section className={styles.recent}><div><h2>Activity</h2>{button('View all',()=>go('Activity'))}</div>{s.receipts.filter(r=>r.service===a.number).slice(0,2).length?s.receipts.filter(r=>r.service===a.number).slice(0,2).map(r=><button type="button" key={r.reference} onClick={()=>go('Activity',{receipt:r})}><span><b>{r.label}</b><small>{day(r.date)} · {r.method}</small></span><b><CountUp value={r.total} format={n=>money(Math.round(n))} ready={ready}/></b></button>):<p>No transactions yet.</p>}</section>
+   {desktopWallpaper&&<>
+    <section className={styles.webPanel+' '+styles.webServices} aria-label="Linked services">
+     <div className={styles.webPanelHead}><h2>My services</h2><button type="button" onClick={()=>go('My account')}>Manage <Icon name="Arrow" size={16}/></button></div>
+     <div className={styles.webServiceList}>{s.services.map(service=><button key={service.number} type="button" aria-label={'Switch to '+service.name} aria-pressed={a.number===service.number} onClick={()=>select(service.number)}><i><Icon name="Account" size={19}/></i><span><b>{service.name}</b><small>{fmtNumber(service.number)}</small></span>{a.number===service.number?<small>Selected</small>:<Icon name="Chevron" size={16}/>}</button>)}</div>
+    </section>
+    {prepaid&&<section className={styles.webPanel+' '+styles.webOffers} aria-label="Explore data plans">
+     <div className={styles.webPanelHead}><h2>Find your next data plan</h2><button type="button" onClick={goPlans}>Browse all plans <Icon name="Arrow" size={16}/></button></div>
+     <div className={styles.webOfferGrid}>{desktopPlans.map((offer,i)=><button key={offer.id} type="button" data-tone={i} onClick={()=>chooseBundle(offer)} aria-label={'Explore '+offer.name}><span>{planCategories[offer.category]} <Icon name="Plans" size={22}/></span><strong>{offer.data}</strong><small>{offer.validity}</small><span><b>{money(offer.price)}</b><Icon name="Arrow" size={18}/></span></button>)}</div>
+    </section>}
+    <section className={styles.webPanel+' '+styles.webSupport} aria-label="Support and more services">
+     <div><small>HERE FOR YOU</small><h2>More ways to stay connected.</h2><p>Manage your services or get help from Telikom.</p></div>
+     <div className={styles.webSupportActions}>
+      {prepaid&&<button type="button" onClick={()=>recharge('transfer')}><Icon name="Transfer" size={22}/><span><b>Share airtime</b><small>Transfer to another service</small></span><Icon name="Chevron" size={17}/></button>}
+      <button type="button" onClick={()=>go('Help centre')}><Icon name="Help" size={22}/><span><b>Get support</b><small>Explore FAQs and assistance</small></span><Icon name="Chevron" size={17}/></button>
+      <a href="tel:1555"><Icon name="PhonePlus" size={22}/><span><b>Call 1555</b><small>Telikom customer care</small></span><Icon name="Arrow" size={17}/></a>
+     </div>
+    </section>
+   </>}
   </div></>;
  const rechargePane=<section className={styles.card}><h2>{kind==='topup'?'Top up airtime':kindNames[kind]}</h2><p className={styles.screenHint}>{a.name} · {fmtNumber(a.number)}</p>{!returnPlan&&servicePicker}<div className={styles.rechargeTypes} aria-label="Recharge options">{Object.entries(kindNames).map(([k,v])=><button type="button" key={k} data-feedback={k} aria-pressed={kind===k} onClick={()=>{Kind(k);Form(k==='loan'?{...clean,amount:'3'}:k==='power'?{...clean,amount:'50'}:clean);ErrorText('');}}><Icon name={rechargeIcons[k]} size={17}/>{v}</button>)}</div>
  {kind==='topup'&&<><div className={styles.presets}>{['5','10','20','50'].map(v=><button type="button" key={v} data-feedback="amount" aria-pressed={form.amount===v} onClick={()=>setField('amount',v)}>{money(Number(v)*100)}</button>)}</div>{!returnPlan&&button('Browse airtime cards',showAirtime)}</>}
@@ -323,7 +342,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
     {signedIn&&<button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button>}
    </div></header>
     {signedIn&&section==='Overview'&&<section className={styles.hero} data-variant="wantok">
-     <div className={styles.heroText}><span>Your Telikom</span><h1>{title}</h1></div>
+     <div className={styles.heroText}><span>Your Telikom</span><h1>{title}</h1>{desktopWallpaper&&<div className={styles.webHeroCopy}><p>Stay connected to what matters.</p><div>{prepaid&&<button type="button" onClick={goPlans}><Icon name="Plans" size={18}/> Explore data plans <Icon name="Arrow" size={17}/></button>}<button type="button" onClick={()=>go('My account')}><Icon name="Account" size={18}/> Manage my services</button></div></div>}</div>
      <span className={styles.artCaption}>Papua New Guinea</span>
     </section>}
    </div>
