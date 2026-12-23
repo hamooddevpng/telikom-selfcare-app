@@ -697,3 +697,10 @@
 @media(min-width:960px){.supportChannels{grid-template-columns:repeat(4,minmax(0,1fr))}.supportColumns{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.supportChannel{animation:wantok-panel .55s ease-out var(--support-delay) backwards}.supportPanel{animation:wantok-panel .5s ease-out .15s backwards}.supportAction:hover{transform:translateY(-1px)}}
 @media(min-width:960px){.webHeroCopy p{max-width:480px;font-size:clamp(16px,1.45vw,21px);line-height:1.25}}
+
+/* Shared internal-page gutter: separate content from the photographic header.
+   Overview keeps its existing continuous masthead and dashboard spacing. */
+.appFrame[data-signed-in=true] > .topBanner[data-overview=false] ~ .appContent{padding-block-start:8px}
+@media(min-width:960px){
+ .appFrame[data-signed-in=true] > .topBanner[data-overview=false] ~ .appContent{padding-block-start:clamp(24px,2.2vw,36px);padding-block-end:24px}
+}
