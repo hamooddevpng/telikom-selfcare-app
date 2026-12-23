@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Icon} from './design.jsx';
 import {airtimeCards,categories,initialFilters,visibleOffers,websitePlans} from './website-catalogue.mjs';
 import {money} from './model.mjs';
@@ -26,6 +26,38 @@ function CardArt({offer,isAirtime}){
   <img className={styles.logo} src="/catalogue-art/telikom-logo.svg" alt="" loading="lazy"/>
   <div className={styles.cardMeta}>{[isAirtime?'Airtime':offer.data,offer.validity].filter(Boolean).join(' · ').replace(/(\d)\s*(GB|MB)\b/gi,'$1 $2')||'Plan details'}</div>
   <span className={styles.foil}/>
+ </div>;
+}
+
+// Adapted from the website's useRaitKadCardFace: 220ms mouse hover,
+ // explicit tap/keyboard activation, and genuine two-sided 3D rotation.
+function PlanFlipCard({offer,index,onChoose}){
+ const [flipped,setFlipped]=useState(false);
+ const timer=useRef(null),root=useRef(null),front=useRef(null),back=useRef(null),focusNext=useRef(null);
+ const cancel=()=>{if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}};
+ useEffect(()=>()=>{if(timer.current!==null)clearTimeout(timer.current);},[]);
+ useEffect(()=>{
+  if(focusNext.current){(flipped?back:front).current?.focus({preventScroll:true});focusNext.current=null;}
+ },[flipped]);
+ const show=(next,focus=false)=>{cancel();if(focus)focusNext.current=next?'back':'front';setFlipped(next);};
+ const enter=e=>{
+  if(e.pointerType!=='mouse'||root.current?.contains(document.activeElement))return;
+  cancel();timer.current=setTimeout(()=>{timer.current=null;if(!root.current?.contains(document.activeElement))setFlipped(true);},220);
+ };
+ const leave=e=>{if(e.pointerType==='mouse'){cancel();if(!root.current?.contains(document.activeElement))setFlipped(false);}};
+ return <div ref={root} className={styles.flipCard} data-flipped={flipped} style={{'--deal':Math.min(index,11)}} onPointerEnter={enter} onPointerLeave={leave} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)&&!e.currentTarget.matches(':hover'))show(false);}} onKeyDown={e=>{if(e.key==='Escape'&&flipped){e.preventDefault();show(false,true);}}}>
+  <div className={styles.flipInner}>
+   <button ref={front} type="button" className={styles.card+' '+styles.flipFront} data-catalogue-card="plan" data-feedback="plans" aria-label={offer.name+' · '+money(offer.price)} aria-hidden={flipped} tabIndex={flipped?-1:0} inert={flipped||undefined} onClick={()=>show(true,true)}>
+    <CardArt offer={offer} isAirtime={false}/>
+    <span className={styles.cardAction}>View plan <Icon name="Transfer" size={17}/></span>
+   </button>
+   <div className={styles.flipBack} aria-hidden={!flipped} inert={!flipped||undefined}>
+    <div className={styles.flipHeading}><div><span>{categories[offer.category]}</span><h3>{offer.name}</h3></div><button ref={back} type="button" className={styles.flipReturn} aria-label={'Show card artwork for '+offer.name} onClick={()=>show(false,true)}><Icon name="Back" size={14}/>Card</button></div>
+    <div className={styles.flipFacts}><div><small>Includes</small><b>{offer.data||'Not listed'}</b></div><div><small>Price</small><b>{money(offer.price)}</b></div><div><small>Validity</small><b>{offer.validity||'Not listed'}</b></div></div>
+    {!!offer.features?.length&&<ul className={styles.flipFeatures}>{offer.features.map((feature,i)=><li key={i}>{feature}</li>)}</ul>}
+    <button type="button" className={styles.flipChoose} aria-label={'Choose plan '+offer.name+' · '+money(offer.price)} onClick={()=>onChoose(offer)}>Choose plan <Icon name="Arrow" size={16}/></button>
+   </div>
+  </div>
  </div>;
 }
 
@@ -74,10 +106,10 @@ export function Catalogue({
    <button className={styles.trayPrimary} type="button" disabled={selected.length<2} onClick={onComparison}>Compare selected<Icon name="Arrow" size={16}/></button>
   </div>}
   {shown.length?<div className={styles.grid}>
-   {shown.map((offer,index)=><div className={styles.cardSlot} key={offer.id}><button type="button" className={styles.card} style={{'--deal':Math.min(index,6)}} data-catalogue-card={type} data-feedback={airtime?'topup':'plans'} aria-label={airtime?offer.name:offer.name+' · '+money(offer.price)} onClick={()=>onChoose(offer)}>
-    <CardArt offer={offer} isAirtime={airtime}/>
-    <span className={styles.cardAction}>{airtime?'Top up K'+offer.amount:'View plan'} <Icon name="Arrow" size={17}/></span>
-   </button>{comparing&&<label className={styles.compareCheck}><input type="checkbox" checked={selected.includes(offer.id)} aria-label={'Compare '+offer.name+' '+money(offer.price)} onChange={()=>onToggle(offer.id)} disabled={selected.length>=3&&!selected.includes(offer.id)}/> Compare</label>}</div>)}
+   {shown.map((offer,index)=><div className={styles.cardSlot} key={offer.id}>{airtime?<button type="button" className={styles.card} style={{'--deal':Math.min(index,6)}} data-catalogue-card={type} data-feedback="topup" aria-label={offer.name} onClick={()=>onChoose(offer)}>
+    <CardArt offer={offer} isAirtime={true}/>
+    <span className={styles.cardAction}>Top up K{offer.amount} <Icon name="Arrow" size={17}/></span>
+   </button>:<PlanFlipCard offer={offer} index={index} onChoose={onChoose}/>} {comparing&&<label className={styles.compareCheck}><input type="checkbox" checked={selected.includes(offer.id)} aria-label={'Compare '+offer.name+' '+money(offer.price)} onChange={()=>onToggle(offer.id)} disabled={selected.length>=3&&!selected.includes(offer.id)}/> Compare</label>}</div>)}
   </div>:<div className={styles.empty}><Icon name="Search" size={26}/><p>{airtime?'No airtime cards match.':'No plans match.'}</p></div>}
  </section>;
 }

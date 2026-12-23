@@ -18,6 +18,13 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
    assert.match(face.family,/^"?Gibson"?[, ]/,'card uses the website family stack, not dashboard typography');
    assert.ok(!face.wordSpacing||face.wordSpacing>=0,'card headings cannot squeeze word spaces');
    assert.ok(face.letterSpacing>=-.7,'card headings cannot use overly tight letter spacing');
+   // The website-style reverse face opens without leaving Plans.
+   await sample.focus();await sample.press('Enter');
+   const choose=p.getByRole('button',{name:'Choose plan K3 Gutpela Data · K3.00',exact:true});
+   await choose.waitFor({state:'visible'});
+   assert.equal(await p.locator('[data-flipped="true"]').count(),1);
+   await p.getByRole('button',{name:'Show card artwork for K3 Gutpela Data',exact:true}).click();
+   await sample.waitFor({state:'visible'});
    await p.getByRole('button',{name:'Airtime cards',exact:true}).click();
    const large=p.getByRole('button',{name:'K100 RaitKad',exact:true});
    await large.waitFor({state:'visible'});

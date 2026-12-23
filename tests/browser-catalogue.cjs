@@ -31,7 +31,7 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
    await button('Exit compare').click();
    await p.getByLabel('Validity',{exact:true}).selectOption('Any');
    await search.fill('40 GB');assert.equal(await cards.count(),1,'search handles units and spaces');
-   await button('K50 Gutpela Data · K50.00').click();await heading('K50 Gutpela Data');
+   await button('K50 Gutpela Data · K50.00').focus();await button('K50 Gutpela Data · K50.00').press('Enter');await button('Choose plan K50 Gutpela Data · K50.00').click();await heading('K50 Gutpela Data');
    await p.getByText('K25.50',{exact:true}).waitFor();
    await button('Recharge this service').click();await heading('Top up airtime');
    const topup=dialog('Recharge');

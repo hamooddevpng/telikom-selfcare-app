@@ -132,3 +132,36 @@
  .compareColumn:nth-child(3){animation-delay:77ms}
  @keyframes deck-header{from{opacity:.78;transform:translateY(5px)}to{opacity:1;transform:none}}
 }
+
+/* Website RaitKad flip: perspective 1200px, rotateY 180deg, 680ms. 
+   Both faces share a grid cell so long roaming details never get clipped. */
+.flipCard{perspective:1200px;-webkit-perspective:1200px;min-width:0;border-radius:14px;position:relative}
+.flipInner{position:relative;display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:rotateY(0deg);transition:transform 680ms cubic-bezier(.22,.72,.19,1)}
+.flipCard[data-flipped=true] .flipInner{transform:rotateY(180deg)}
+.catalogue .flipFront,.flipBack{grid-area:1/1;min-width:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px}
+.catalogue .flipFront{transform:rotateY(0deg);animation:none;pointer-events:auto;transition:none}
+.catalogue .flipFront .art{flex:1;aspect-ratio:1.96;min-height:133px}
+.flipBack{display:flex;flex-direction:column;gap:8px;transform:rotateY(180deg);background:var(--paper);border:1px solid var(--line);padding:12px;box-shadow:0 6px 16px #10284a13;pointer-events:none}
+.flipCard[data-flipped=true] .flipFront{pointer-events:none}
+.flipCard[data-flipped=true] .flipBack{pointer-events:auto}
+.flipHeading{display:flex;align-items:start;justify-content:space-between;gap:6px}
+.flipHeading>div{min-width:0}
+.flipHeading>div>span{display:block;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.flipHeading h3{margin:2px 0 0;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.flipReturn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);background:var(--ice);border-radius:8px;padding:4px 7px;min-height:36px;color:var(--blue);font-size:11px;font-weight:750}
+.flipFacts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:5px}
+.flipFacts>div{padding:7px 6px;background:var(--ice);border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.flipFacts>div:first-child{background:var(--soft)}
+.flipFacts small{display:block;color:var(--dim);font-size:10px;font-weight:700;line-height:1.2}
+.flipFacts b{display:block;font-size:12px;line-height:1.25;margin-top:3px}
+.flipFeatures{font-size:11px;line-height:1.3;color:var(--dim);padding-left:16px;margin:0;overflow-wrap:anywhere}
+.catalogue .flipChoose{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;width:100%;margin-top:auto;border:0;border-radius:9px;padding:8px 11px;background:#075b98;color:#fff;font-size:13px;font-weight:800}
+.catalogue .flipChoose:hover{background:#064877}
+.flipCard:focus-within{outline:2px solid var(--blue);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ .flipCard{animation:flip-deal 620ms cubic-bezier(.2,.82,.2,1) backwards;animation-delay:calc(var(--deal)*65ms)}
+ @keyframes flip-deal{from{opacity:.6;transform:translateY(15px) scale(.975)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.flipInner{transition:none}}
+/* Keep the painted face's transform independent of the shell's press animation. */
+.catalogue .flipFront:active{transform:rotateY(0deg)}

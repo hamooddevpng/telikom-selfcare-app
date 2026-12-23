@@ -14,7 +14,7 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3187';
    const boxes=['Compare K3 Gutpela Data K3.00','Compare K5 Gutpela Data K5.00'].map(name=>p.getByRole('checkbox',{name,exact:true}));
    for(const box of boxes)await box.check();
    await p.getByText('2 of 3 selected',{exact:true}).waitFor();
-   await btn('K3 Gutpela Data · K3.00').click();await h('K3 Gutpela Data');
+   await btn('K3 Gutpela Data · K3.00').focus();await btn('K3 Gutpela Data · K3.00').press('Enter');await btn('Choose plan K3 Gutpela Data · K3.00').click();await h('K3 Gutpela Data');
    await btn('Back').click();await h('Plans');
    for(const box of boxes)assert.ok(await box.isChecked(),'Back from a card must restore the comparison picks');
    await btn('Compare selected').click();await h('Compare plans');
