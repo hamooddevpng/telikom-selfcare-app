@@ -5,7 +5,7 @@ import styles from './portal.module.css';
 import {playControlFeedback} from './motion.js';
 import {connectNavigation} from './navigation.js';
 import {sendAndroidReceipt} from './receipt-platform.mjs';
-import {Catalogue,CatalogueComparison,CardArt,cardPalette} from './catalogue.jsx';
+import {Catalogue,CatalogueComparison,CardArt} from './catalogue.jsx';
 import Support from './support.jsx';
 import {categories as planCategories,initialFilters,websitePlans} from './website-catalogue.mjs';
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
@@ -55,43 +55,38 @@ const labelStatus={completed:'Completed',declined:'Declined · No charge',pendin
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function Field({label,children}){return <label className={styles.field}><span>{label}</span>{children}</label>}
 // Animate the displayed figure only; account state and calculations stay untouched.
-function FeaturedPlanStack({offers,onChoose}){
- const [active,setActive]=useState(()=>Math.floor(offers.length/2));
- const [dealt,setDealt]=useState(false);
- const stack=useRef(null),timer=useRef(null);
- const cancel=()=>{if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}};
+const desktopPlans=['gutpela-1-day-k3','gutpela-3-day-k5','gutpela-7-day-k10','gutpela-14-day-k25','gutpela-30-day-k50'].map(id=>websitePlans.find(offer=>offer.id===id)).filter(Boolean);
+
+function FeaturedPlanStack({offers,onChoose,onBrowse}){
+ const [scatter,setScatter]=useState([]);
+ const [stacked,setStacked]=useState(false);
  useEffect(()=>{
-  const node=stack.current;
-  if(!node)return;
-  if(!('IntersectionObserver' in window)){setDealt(true);return;}
-  const observer=new IntersectionObserver(([entry])=>{
-   if(entry.isIntersecting){setDealt(true);observer.disconnect();}
-  },{threshold:.18});
-  observer.observe(node);
-  return ()=>{observer.disconnect();if(timer.current!==null)clearTimeout(timer.current);};
- },[]);
- const offer=offers[active]??offers[0];
- if(!offer)return null;
- const select=i=>{cancel();setActive(i);};
- return <div ref={stack} className={styles.webPlanStack} data-dealt={dealt} aria-label="Featured plan cards">
-  <div className={styles.webStackRail} aria-label="Choose a plan denomination" onPointerLeave={cancel}>
-   {offers.map((item,i)=>{
-    const [ink,fg,priceInk]=cardPalette(item.price);
-    return <button key={item.id} type="button" className={styles.webStackPrice} aria-pressed={i===active} aria-label={'Show '+item.name+' '+money(item.price)} style={{'--stack-index':i,'--stack-ink':ink,'--stack-fg':fg,'--stack-price':priceInk}} onPointerEnter={e=>{
-     if(e.pointerType!=='mouse')return;
-     cancel();timer.current=setTimeout(()=>{timer.current=null;setActive(i);},150);
-    }} onFocus={()=>select(i)} onClick={()=>select(i)}>
-     <span><small>K</small><b>{item.price/100}</b></span>
-    </button>;
-   })}
+  setScatter(offers.map((_,index)=>({
+   x:Math.round(Math.random()*24-12),
+   y:Math.round(Math.random()*44-22),
+   angle:(index%2===0?-1:1)*(5+Math.round(Math.random()*8))
+  })));
+ },[offers]);
+ return <section className={styles.webPanel+' '+styles.webOffers} aria-label="Explore data plans"
+  onPointerEnter={()=>setStacked(true)} onFocus={()=>setStacked(true)}>
+  <div className={styles.webPanelHead}><h2>Find your next data plan</h2><button type="button" onClick={onBrowse}>Browse all plans <Icon name="Arrow" size={16}/></button></div>
+  <div className={styles.webPlanStack} data-stacked={stacked}>
+  {offers.map((offer,index)=>{
+   const pose=scatter[index];
+   return <div key={offer.id} className={styles.webPlanPosition} style={{
+    '--plan-position':index/Math.max(1,offers.length-1),
+    '--plan-order':index,
+    '--scatter-x':(pose?.x??0)+'px',
+    '--scatter-y':(pose?.y??0)+'px',
+    '--scatter-angle':(pose?.angle??(index%2===0?-8:8))+'deg'
+   }}>
+    <button type="button" className={styles.webPlanCard} aria-label={'Explore '+offer.name+' '+money(offer.price)} onClick={()=>onChoose(offer)}>
+     <CardArt offer={offer} isAirtime={false}/>
+    </button>
+   </div>;
+  })}
   </div>
-  <div className={styles.webStackStage}>
-   <div key={offer.id} className={styles.webStackPreview} data-active-plan={offer.id}>
-    <button type="button" className={styles.webStackArtwork} onClick={()=>onChoose(offer)} aria-label={'Explore '+offer.name}><CardArt offer={offer} isAirtime={false}/></button>
-    <button type="button" className={styles.webStackChoose} onClick={()=>onChoose(offer)} aria-label={'Choose '+offer.name}>Choose plan <Icon name="Arrow" size={17}/></button>
-   </div>
-  </div>
- </div>;
+ </section>;
 }
 function CountUp({value,format=String,ready=true}){
  const [shown,setShown]=useState(0);
@@ -314,7 +309,6 @@ export default function Portal({variant,access,initialSection='Overview'}){
   filtersOpen:catalogueFilters,onFilters:()=>CatalogueFilters(!catalogueFilters),
   onComparison:()=>go('Comparison',{query,compareType:section==='Airtime cards'?'airtime':'plans'})};
  const filledCatalogue=signedIn&&prepaid&&['Plans','Airtime cards'].includes(section);
- const desktopPlans=['gutpela-1-day-k3','gutpela-3-day-k5','gutpela-7-day-k10','gutpela-14-day-k25','gutpela-30-day-k50'].map(id=>websitePlans.find(offer=>offer.id===id)).filter(Boolean);
  const overview=<>
   <div className={styles.dashboardContent}>
    <section className={styles.balanceBoard} aria-label="Service balance">
@@ -335,10 +329,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
      <div className={styles.webPanelHead}><h2>My services</h2><button type="button" onClick={()=>go('My account')}>Manage <Icon name="Arrow" size={16}/></button></div>
      <div className={styles.webServiceList}>{s.services.map(service=><button key={service.number} type="button" aria-label={'Switch to '+service.name} aria-pressed={a.number===service.number} onClick={()=>select(service.number)}><i><Icon name="Account" size={19}/></i><span><b>{service.name}</b><small>{fmtNumber(service.number)}</small></span>{a.number===service.number?<small>Selected</small>:<Icon name="Chevron" size={16}/>}</button>)}</div>
     </section>
-    {prepaid&&<section className={styles.webPanel+' '+styles.webOffers} aria-label="Explore data plans">
-     <div className={styles.webPanelHead}><h2>Find your next data plan</h2><button type="button" onClick={goPlans}>Browse all plans <Icon name="Arrow" size={16}/></button></div>
-     <FeaturedPlanStack offers={desktopPlans} onChoose={chooseBundle}/>
-    </section>}
+    {prepaid&&<FeaturedPlanStack offers={desktopPlans} onChoose={chooseBundle} onBrowse={goPlans}/>}
     <section className={styles.webPanel+' '+styles.webSupport} aria-label="Support and more services">
      <div><small>HERE FOR YOU</small><h2>More ways to stay connected.</h2><p>Manage your services or get help from Telikom.</p></div>
      <div className={styles.webSupportActions}>

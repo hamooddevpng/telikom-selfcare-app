@@ -11,7 +11,7 @@ const palette={
  10:['#b8e2d5','#125095','#286654'],20:['#209b2b','#071f0a','#1a711e'],
  50:['#8a1239','#fff','#8a1239'],100:['#ff8b0a','#492500','#8d4600'],
 };
-export const cardPalette=price=>palette[price/100]??['#1459a8','#fff','#1459a8'];
+const cardPalette=price=>palette[price/100]??['#1459a8','#fff','#1459a8'];
 export function CardArt({offer,isAirtime}){
  const v=offer.price/100;
  const [ink,fg,priceInk]=cardPalette(offer.price);
