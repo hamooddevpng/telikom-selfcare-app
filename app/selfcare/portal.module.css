@@ -542,3 +542,12 @@
  .dashboardContent .dataCard:hover>span:first-child svg{translate:3px -2px}
  .dashboardContent .recent>button:not(:active):hover{transform:translateY(-2px);background:var(--ice);box-shadow:0 4px 12px #07558f12}
 }
+
+/* Match the original website's responsive wide photographs, keeping all four
+   faces in the frame rather than stretching the 737px fallback. */
+@media(min-width:960px){
+ .topBanner[data-overview=true]{aspect-ratio:1235/395}
+}
+@media(min-width:1400px){
+ .topBanner[data-overview=true]{aspect-ratio:1498/343}
+}

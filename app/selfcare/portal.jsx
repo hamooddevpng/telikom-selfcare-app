@@ -314,7 +314,11 @@ export default function Portal({variant,access,initialSection='Overview'}){
   {desktopWallpaper&&<div className={styles.glyphWallpaper} aria-hidden="true"><div className={styles.glyphField}/></div>}
   <div className={styles.appFrame} data-signed-in={signedIn} inert={overlay||undefined}>
    <div className={styles.topBanner} data-overview={signedIn&&section==='Overview'}>
-    <div className={styles.bannerImage} data-artwork="wantok" aria-hidden="true"><picture>{signedIn&&section==='Overview'&&<source media="(max-width:689px)" srcSet="/demo-art/mobile"/>}<img alt="" src="/demo-art/wide" fetchPriority="high"/></picture></div>
+    <div className={styles.bannerImage} data-artwork="wantok" aria-hidden="true"><picture>{signedIn&&section==='Overview'&&<>
+      <source media="(min-width:1400px)" srcSet="/concept-art/wantok-banner-1498x343.webp"/>
+      <source media="(min-width:960px)" srcSet="/concept-art/wantok-banner-1235x395.webp"/>
+      <source media="(max-width:689px)" srcSet="/demo-art/mobile"/>
+     </>}<img alt="" src="/demo-art/wide" fetchPriority="high"/></picture></div>
     <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><picture><source media="(prefers-reduced-motion: reduce)" srcSet="/concept-art/logo-light.svg"/><img className={styles.brand} src="/concept-art/logo-light-animated.svg" alt="Telikom"/></picture></button><div>
     {signedIn&&<button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button>}
    </div></header>
