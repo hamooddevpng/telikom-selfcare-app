@@ -6,9 +6,10 @@ import {playControlFeedback} from './motion.js';
 import {connectNavigation} from './navigation.js';
 import {sendAndroidReceipt} from './receipt-platform.mjs';
 import {Catalogue,CatalogueComparison} from './catalogue.jsx';
+import Support from './support.jsx';
 import {categories as planCategories,initialFilters,websitePlans} from './website-catalogue.mjs';
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
-const primaryNav=[['Overview','Home'],['Recharge','Recharge'],['Plans','Plans'],['Activity','Activity'],['More','More']];
+const primaryNav=[['Overview','Home'],['Recharge','Recharge'],['Plans','Plans'],['Activity','Activity'],['Help centre','Support'],['More','More']];
 const menuRows=[['Account','My account','Switch, link and manage your services'],['Usage','Usage','See data and active bundles'],['Help','Help centre','FAQs and Telikom support']];
 const sectionIcons=Object.fromEntries([
  ...primaryNav,
@@ -234,7 +235,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
  const reviewPane=tx&&<section className={styles.card}><h2>Review {tx.label}</h2><p className={styles.checkoutTotal}>{money(tx.total)}</p><dl><dt>Service</dt><dd>{tx.name} · {tx.service}</dd><dt>Payment method</dt><dd>{tx.method}</dd><dt>Amount</dt><dd>{money(tx.amount)}</dd>{!!tx.fee&&<><dt>Fee</dt><dd>{money(tx.fee)}</dd></>}{tx.details&&<><dt>Includes</dt><dd>{tx.details}</dd></>}{tx.recipient&&<><dt>Recipient</dt><dd>{tx.recipient}</dd></>}{tx.meter&&<><dt>Meter</dt><dd>{tx.meter}</dd></>}<dt>{tx.kind==='loan'?'Total repayable':'Total'}</dt><dd>{money(tx.total)}</dd></dl>
  <small className={styles.demoBadge}>Demo · No charge</small>{s.test&&choice('Simulated outcome',outcome,[{value:'completed',label:'Completed'},{value:'declined',label:'Declined'},{value:'pending',label:'Pending'}],Outcome)}
  {s.offline&&button('Offline settings',()=>go('My account'))}<div className={styles.flowActions}>{primary('Confirm transaction',complete)}{button('Back to edit',back)}</div></section>;
- const help=<section className={styles.card}><h2>Help centre</h2>{input('Search help',query,Query,{type:'search'})}{questions.filter(row=>row.join(' ').toLowerCase().includes(query.toLowerCase())).map(([q,answer])=><details key={q}><summary>{q}</summary><p>{answer}</p></details>)}{!questions.some(q=>q.join(' ').toLowerCase().includes(query.toLowerCase()))&&<p>No matching answers.</p>}<p><a href="tel:1555">Call 1555</a></p>{!signedIn&&button('Back to sign in',back)}</section>;
+ const help=<Support selfCareFaqs={questions} signedIn={signedIn} onBack={back}/>;
  const registering=auth.mode==='Register';
  const recovering=auth.mode==='Recover access';
  const password=auth.mode==='Password';
@@ -349,7 +350,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
  {kind==='transfer'&&input('Recipient number',form.recipient,v=>setField('recipient',v),{inputMode:'numeric'})}
  {['topup','power'].includes(kind)&&choice('Payment method',form.method,kind==='power'?['Card','BSP Pay','USSD']:['Card','BSP Pay'],v=>setField('method',v))}
  <div className={styles.flowActions}><button type="button" className={styles.primary} data-feedback="advance" aria-label={kind==='power'?'Check meter':'Review transaction'} onClick={()=>start({...form,kind,returnPlan})}><span>{kind==='power'?'Check meter':kind==='topup'&&/^\d+(\.\d{1,2})?$/.test(form.amount)&&Number(form.amount)<=300?'Review '+money(Math.round(Number(form.amount)*100)):'Review transaction'}</span><Icon name="Arrow" size={18}/></button></div></section>;
- const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" data-feedback={label.toLowerCase()} aria-current={section===key||(key==='Plans'&&(section==='Plan details'||section==='Comparison'&&compareType==='plans'))||(key==='More'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?(section!=='Recharge'&&recharge()):key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
+ const mainNav=<nav className={styles.nav} aria-label="Self-Care">{primaryNav.map(([key,label])=><button key={key} type="button" data-feedback={label.toLowerCase()} aria-current={section===key||(key==='Plans'&&(section==='Plan details'||section==='Comparison'&&compareType==='plans'))||(key==='More'&&section!=='Help centre'&&menuRows.some(([,page])=>page===section))?'page':undefined} onClick={()=>key==='Recharge'?(section!=='Recharge'&&recharge()):key==='Plans'?goPlans():go(key)}><Icon name={label}/><span>{label}</span></button>)}</nav>;
  const flowContents=<>
   <div className={styles.sheetArt}>
    <RechargeArt variant={variant} kind={receipt?.kind??tx?.kind??kind}/>
@@ -374,7 +375,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
     {signedIn&&<button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button>}
    </div></header>
     {signedIn&&section==='Overview'&&<section className={styles.hero} data-variant="wantok">
-     <div className={styles.heroText}><span>Your Telikom</span><h1>{title}</h1>{desktopWallpaper&&<div className={styles.webHeroCopy}><p>Stay connected to what matters.</p><div>{prepaid&&<button type="button" onClick={goPlans}><Icon name="Plans" size={18}/> Explore data plans <Icon name="Arrow" size={17}/></button>}<button type="button" onClick={()=>go('My account')}><Icon name="Account" size={18}/> Manage my services</button></div></div>}</div>
+     <div className={styles.heroText}><span>Your Telikom</span><h1>{title}</h1>{desktopWallpaper&&<div className={styles.webHeroCopy}><p>Stay close to your wantoks, wherever life takes you.</p><div>{prepaid&&<button type="button" onClick={goPlans}><Icon name="Plans" size={18}/> Explore data plans <Icon name="Arrow" size={17}/></button>}<button type="button" onClick={()=>go('My account')}><Icon name="Account" size={18}/> Manage my services</button></div></div>}</div>
      <span className={styles.artCaption}>Papua New Guinea</span>
     </section>}
    </div>

@@ -5,7 +5,7 @@ for (const [route,title] of [['index','Wantok']]) {
  assert.match(html,new RegExp('<h1[^>]*>'+title+'</h1>'), route+' must have visible dashboard markup');
  assert.match(html,/>Airtime balance</, route+' must render the account overview');
  const menu=html.match(/<nav[^>]+aria-label="Self-Care"[^>]*>[\s\S]*?<\/nav>/)?.[0]??'';
- for(const entry of ['Home','Recharge','Plans','Activity','More']) {
+ for(const entry of ['Home','Recharge','Plans','Activity','Support','More']) {
   assert.ok(menu.includes('<span>'+entry+'</span>'), route+' is missing '+entry+' in its primary menu');
  }
  assert.ok(html.includes('aria-label="Service balance"'),route+' must render the balance card');

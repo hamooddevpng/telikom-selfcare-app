@@ -1,4 +1,4 @@
-export const sectionPaths=Object.freeze({"Overview":"/","Recharge":"/recharge","Plans":"/plans","Activity":"/activity","More":"/more","My account":"/account","Usage":"/usage","Help centre":"/help","Airtime cards":"/airtime-cards"});
+export const sectionPaths=Object.freeze({"Overview":"/","Recharge":"/recharge","Plans":"/plans","Activity":"/activity","More":"/more","My account":"/account","Usage":"/usage","Help centre":"/support","Airtime cards":"/airtime-cards"});
 export const pathSections=Object.freeze(Object.fromEntries(Object.entries(sectionPaths).map(([section,path])=>[path,section])));
 export const accessPaths=['/sign-in','/sign-up'];
 export const initialSectionForPath=path=>pathSections[path]??'Overview';
