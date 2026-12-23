@@ -620,45 +620,40 @@
  @keyframes web-offer-glow{from{opacity:.55}to{opacity:1}}
 }
 
-/* Horizontal featured-plan deck, with visible denominations on every card.
-   Keep the catalogue's flip treatment separate from this homepage interaction. */
+/* Stationary denomination rails and a fixed-size RaitKad preview.
+   Hover never changes the hit targets or layout dimensions. */
 @media(min-width:960px) and (any-hover:hover) and (any-pointer:fine){
- .webPlanStack{display:flex;align-items:stretch;isolation:isolate;min-width:0;padding:6px 1px 8px;--rail:clamp(68px,6.1vw,92px)}
- .webStackCard{position:relative;isolation:isolate;display:flex;flex:0 0 var(--rail);min-width:0;height:174px;overflow:hidden;color:#fff;border:1px solid #ffffff5c;border-radius:15px;background:linear-gradient(125deg,#0b447f,#178ac5);box-shadow:0 5px 14px #073b6829;z-index:calc(5 - var(--stack-index))}
- .webStackCard+.webStackCard{margin-left:-10px}
- .webStackCard[data-open=true]{flex:1 1 0;z-index:6}
- .webStackCard[data-tone="1"]{background:linear-gradient(145deg,#10427e,#316cb4)}
- .webStackCard[data-tone="2"]{background:linear-gradient(145deg,#07558f,#178cc8)}
- .webStackCard[data-tone="3"]{background:linear-gradient(145deg,#163a78,#507cbe)}
- .webStackCard[data-tone="4"]{background:linear-gradient(145deg,#073b68,#1489ab)}
- .webStackCard::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 100% 0%,#d6f4ff35,transparent 65%),repeating-radial-gradient(ellipse at 110% 110%,transparent 0 21px,#c9eeff1f 22px 23px,transparent 24px 35px)}
- .webStackPrice{display:flex;align-items:center;justify-content:center;gap:2px;flex:0 0 calc(var(--rail) - 8px);height:100%;padding:0 5px;border:0;background:transparent;color:#fff;font-variant-numeric:tabular-nums}
- .webStackPrice small{font-weight:800;font-size:15px;align-self:center;margin-top:-14px}
- .webStackPrice b{font-size:clamp(23px,2.7vw,36px);font-weight:850;letter-spacing:-.065em;line-height:1}
- .webStackPrice:focus-visible,.webStackChoose:focus-visible{outline:2px solid #fff;outline-offset:-4px}
- .webStackCard[data-open=true] .webStackPrice{background:#062f632a;border-right:1px solid #ffffff30}
- .webStackDetails{display:flex;flex:1;flex-direction:column;min-width:0;gap:3px;padding:15px 18px 12px 14px;visibility:hidden;opacity:0}
- .webStackCard[data-open=true] .webStackDetails{visibility:visible;opacity:1}
- .webStackLabel{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;font-weight:750;white-space:nowrap}
- .webStackDetails>strong{font-size:clamp(30px,3vw,42px);font-weight:830;line-height:1.05;letter-spacing:-.045em;white-space:nowrap}
- .webStackDetails>small{color:#e1f3ff;font-size:13px;white-space:nowrap}
- .webStackChoose{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;min-height:36px;padding:5px 10px;border:1px solid #ffffff70;border-radius:8px;background:#ffffffeb;color:#07558f!important;font-size:12px;font-weight:800;white-space:nowrap}
- .webStackChoose:hover{background:#fff}
+ .webPlanStack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);align-items:center;gap:18px;max-width:840px;margin-inline:auto;padding:5px 0 8px;min-width:0}
+ .webStackRail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;min-width:0;isolation:isolate;padding:3px 5px 3px 0}
+ .shell .webStackPrice{position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;height:140px;padding:6px 4px;border:1px solid #a7bed1;border-radius:12px;background:#fff;color:var(--stack-price);box-shadow:3px 5px 10px #073b681d;overflow:hidden;z-index:calc(5 - var(--stack-index));font-family:"Gibson","Canada Type Gibson",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+ .webStackPrice+.webStackPrice{margin-left:-5px}
+ .webStackPrice::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--stack-ink);clip-path:ellipse(90% 95% at 0% 0%)}
+ .webStackPrice::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse at 0% 0%,transparent 0 14px,#ffffff40 15px 16px,transparent 17px 24px)}
+ .webStackPrice>span{display:flex;align-items:baseline;justify-content:center;gap:2px;padding:5px 4px;background:#fff;border-radius:5px;max-width:100%}
+ .webStackPrice small{font-size:11px;font-weight:900}
+ .webStackPrice b{font-size:clamp(22px,2.2vw,32px);font-weight:900;font-style:italic;letter-spacing:-.045em;line-height:1}
+ .shell .webStackPrice[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:-3px;z-index:6;box-shadow:0 5px 13px #07558f30}
+ .shell .webStackPrice:active{transform:none}
+ .shell .webStackPrice:focus-visible{outline:3px solid #258fd6;outline-offset:2px;z-index:7}
+ .webStackStage{width:100%;max-width:320px;min-width:0}
+ .webStackPreview{display:grid;gap:6px;min-width:0}
+ .shell .webStackArtwork{display:block;min-width:0;width:100%;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#fff;text-align:left;box-shadow:0 5px 12px #073b6822;font-family:"Gibson","Canada Type Gibson",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+ .shell .webStackArtwork:active{transform:none}
+ .shell .webStackChoose{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:38px;padding:6px 11px;border:0;border-radius:9px;background:#075b98;color:#fff;font-size:12px;font-weight:800}
+ .shell .webStackChoose:hover{background:#064877}
 }
 @media(min-width:960px) and (max-width:1150px) and (any-hover:hover) and (any-pointer:fine){
- .webPlanStack{--rail:61px}
- .webStackDetails{padding-inline:9px 12px}
- .webStackPrice b{font-size:24px}
+ .webPlanStack{grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:10px}
+ .webStackPrice b{font-size:22px}
+ .shell .webStackPrice{height:118px}
 }
 @media(min-width:960px) and (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
- .webStackCard{transition:flex-basis .58s cubic-bezier(.22,.72,.19,1),flex-grow .58s cubic-bezier(.22,.72,.19,1),box-shadow .25s ease}
- .webStackDetails{transition:opacity .15s ease,visibility 0s linear .15s}
- .webStackCard[data-open=true] .webStackDetails{transition:opacity .25s ease .24s,visibility 0s linear .24s}
- .webPlanStack[data-dealt=true] .webStackCard{animation:horizontal-plan-deal .78s cubic-bezier(.16,.8,.25,1) backwards;animation-delay:calc(var(--stack-index)*85ms)}
- .webStackCard[data-open=true]{box-shadow:0 9px 22px #07558f38}
- @keyframes horizontal-plan-deal{0%{opacity:.35;transform:translateX(calc((2 - var(--stack-index))*45px)) scale(.94)}65%{opacity:1;transform:translateX(0) scale(1.015)}100%{transform:none}}
+ .shell .webStackPrice{transition:box-shadow .2s,border-color .2s}
+ .webPlanStack[data-dealt=true] .webStackPrice{animation:stationary-plan-deal .6s ease-out backwards;animation-delay:calc(var(--stack-index)*70ms)}
+ .webStackPreview{animation:stationary-plan-preview .32s cubic-bezier(.22,.72,.19,1) both}
+ @keyframes stationary-plan-deal{from{opacity:.3}to{opacity:1}}
+ @keyframes stationary-plan-preview{from{opacity:.45;transform:translateX(8px)}to{opacity:1;transform:none}}
 }
-
 .supportPage{display:grid;gap:13px;min-width:0;padding-bottom:14px}
 .supportHero{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(115deg,#073b80,#087bb6);color:#fff;border-radius:16px;padding:20px}
 .supportHero span{font-size:10px;font-weight:800;letter-spacing:.12em;color:#def1ff}

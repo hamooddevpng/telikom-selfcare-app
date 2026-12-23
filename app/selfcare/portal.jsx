@@ -5,7 +5,7 @@ import styles from './portal.module.css';
 import {playControlFeedback} from './motion.js';
 import {connectNavigation} from './navigation.js';
 import {sendAndroidReceipt} from './receipt-platform.mjs';
-import {Catalogue,CatalogueComparison} from './catalogue.jsx';
+import {Catalogue,CatalogueComparison,CardArt,cardPalette} from './catalogue.jsx';
 import Support from './support.jsx';
 import {categories as planCategories,initialFilters,websitePlans} from './website-catalogue.mjs';
 import {Artwork,Icon,RechargeArt,rechargeIcons,Steps} from './design.jsx';
@@ -58,7 +58,8 @@ function Field({label,children}){return <label className={styles.field}><span>{l
 function FeaturedPlanStack({offers,onChoose}){
  const [active,setActive]=useState(()=>Math.floor(offers.length/2));
  const [dealt,setDealt]=useState(false);
- const stack=useRef(null);
+ const stack=useRef(null),timer=useRef(null);
+ const cancel=()=>{if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}};
  useEffect(()=>{
   const node=stack.current;
   if(!node)return;
@@ -67,24 +68,29 @@ function FeaturedPlanStack({offers,onChoose}){
    if(entry.isIntersecting){setDealt(true);observer.disconnect();}
   },{threshold:.18});
   observer.observe(node);
-  return ()=>observer.disconnect();
+  return ()=>{observer.disconnect();if(timer.current!==null)clearTimeout(timer.current);};
  },[]);
+ const offer=offers[active]??offers[0];
+ if(!offer)return null;
+ const select=i=>{cancel();setActive(i);};
  return <div ref={stack} className={styles.webPlanStack} data-dealt={dealt} aria-label="Featured plan cards">
-  {offers.map((offer,i)=>{
-   const open=i===active;
-   return <article key={offer.id} className={styles.webStackCard} data-tone={i} data-open={open} style={{'--stack-index':i}} onPointerEnter={e=>{
-    if(e.pointerType==='mouse'&&!stack.current?.contains(document.activeElement))setActive(i);
-   }}>
-    <button type="button" className={styles.webStackPrice} aria-expanded={open} aria-label={'Show '+offer.name+' '+money(offer.price)} onFocus={()=>setActive(i)} onClick={()=>setActive(i)}>
-     <small>K</small><b>{offer.price/100}</b>
-    </button>
-    <div className={styles.webStackDetails} aria-hidden={!open} inert={!open||undefined}>
-     <div className={styles.webStackLabel}><span>{planCategories[offer.category]}</span><Icon name="Plans" size={22}/></div>
-     <strong>{offer.data}</strong><small>{offer.validity}</small>
-     <button type="button" className={styles.webStackChoose} onClick={()=>onChoose(offer)} aria-label={'Explore '+offer.name}>Choose plan <Icon name="Arrow" size={17}/></button>
-    </div>
-   </article>;
-  })}
+  <div className={styles.webStackRail} aria-label="Choose a plan denomination" onPointerLeave={cancel}>
+   {offers.map((item,i)=>{
+    const [ink,fg,priceInk]=cardPalette(item.price);
+    return <button key={item.id} type="button" className={styles.webStackPrice} aria-pressed={i===active} aria-label={'Show '+item.name+' '+money(item.price)} style={{'--stack-index':i,'--stack-ink':ink,'--stack-fg':fg,'--stack-price':priceInk}} onPointerEnter={e=>{
+     if(e.pointerType!=='mouse')return;
+     cancel();timer.current=setTimeout(()=>{timer.current=null;setActive(i);},150);
+    }} onFocus={()=>select(i)} onClick={()=>select(i)}>
+     <span><small>K</small><b>{item.price/100}</b></span>
+    </button>;
+   })}
+  </div>
+  <div className={styles.webStackStage}>
+   <div key={offer.id} className={styles.webStackPreview} data-active-plan={offer.id}>
+    <button type="button" className={styles.webStackArtwork} onClick={()=>onChoose(offer)} aria-label={'Explore '+offer.name}><CardArt offer={offer} isAirtime={false}/></button>
+    <button type="button" className={styles.webStackChoose} onClick={()=>onChoose(offer)} aria-label={'Choose '+offer.name}>Choose plan <Icon name="Arrow" size={17}/></button>
+   </div>
+  </div>
  </div>;
 }
 function CountUp({value,format=String,ready=true}){
