@@ -282,7 +282,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
      <button className={styles.primary} type="button" data-feedback="topup" onClick={()=>recharge()}><Icon name="Arrow" size={18}/>Top up</button></>:
      <div className={styles.serviceType}><span>Service type</span><b>{a.type}</b></div>}
     </div>
-    <button type="button" aria-label="View usage" data-feedback="usage" className={styles.dataCard} onClick={()=>go('Usage')}><span>{prepaid?'Weekly Data':a.type}<Icon name="Arrow" size={16}/></span><strong><DataCount usage={a.usage} ready={ready}/><small> GB left</small></strong><span className={styles.meterBar} aria-hidden="true"><i/></span><small className={styles.dataFoot}>{prepaid?<>Renews in <CountUp value={3} format={n=>String(Math.round(n))} ready={ready}/> days</>:'View data breakdown'}{prepaid&&<span><CountUp value={5} format={n=>String(Math.round(n))} ready={ready}/> GB total</span>}</small></button>
+    <button type="button" aria-label="View usage" data-feedback="usage" className={styles.dataCard} onClick={()=>go('Usage')}><span>{prepaid?'Weekly Data':a.type}<Icon name="Arrow" size={16}/></span><strong><DataCount usage={a.usage} ready={ready}/><small> GB left</small></strong><span className={styles.meterBar} aria-hidden="true"><i/></span><small className={styles.dataFoot}>{prepaid?<span>Renews in <CountUp value={3} format={n=>String(Math.round(n))} ready={ready}/> days</span>:'View data breakdown'}{prepaid&&<span><CountUp value={5} format={n=>String(Math.round(n))} ready={ready}/> GB total</span>}</small></button>
    </section>
    <section className={styles.quick}><h2>Quick actions</h2><div>
     <button type="button" data-feedback="plans" onClick={goPlans}><Icon name="Plans"/>Buy data</button>
