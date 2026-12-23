@@ -735,3 +735,60 @@
  .shell[data-desktop-wallpaper=false] .webHeroCopy button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid #fff9;border-radius:9px;background:#075b98;color:#fff;font-weight:780;font-size:12px}
  .shell[data-desktop-wallpaper=false] .webHeroCopy button+button{background:#f5fbff;color:#073b68}
 }
+
+/* Guided support journey: method-first, no directory overload. */
+.supportJourney{display:grid;grid-template-columns:minmax(0, .78fr) minmax(0, 1.6fr);min-height:520px;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:0 12px 36px #063b6810}
+.supportJourneyBrand{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:24px;align-items:flex-start;padding:clamp(24px,3vw,42px);min-width:0;color:#fff;background:linear-gradient(150deg,#07366d 0%,#075b98 58%,#1688bc 100%);overflow:hidden}
+.supportJourneyPattern{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 0% 95%,#6cc8eb4a,transparent 55%),url('/concept-art/wantok-wallpaper-row.svg') 0 100%/1050px 48px repeat;opacity:.22}
+.supportJourneyEmblem{width:78px;height:78px;display:grid;place-items:center;border-radius:23px;background:#fff1;border:1px solid #ffffff52;box-shadow:0 10px 22px #00366d24}
+.supportJourneyKicker{font-size:10px;font-weight:800;letter-spacing:.15em;color:#cfeeff}
+.supportJourneyBrand h2{margin:7px 0 8px;font-size:clamp(30px,3.3vw,46px);letter-spacing:-.055em;line-height:1.04;color:#fff}
+.supportJourneyBrand p{font-size:15px;line-height:1.55;color:#e2f2fc;margin:0;max-width:26ch}
+.supportJourneySteps{display:grid;gap:18px;width:100%;position:relative}
+.supportJourneySteps>div{position:relative;display:flex;align-items:center;gap:11px;min-width:0}
+.supportJourneySteps>div>span{display:grid;place-items:center;flex:none;width:33px;height:33px;border:1px solid #ffffff70;border-radius:50%;background:#105c94;color:#e6f5ff;font-size:13px;font-weight:800}
+.supportJourneySteps>div[data-current=true]>span{background:#fff;color:#075b98;border-color:#fff;box-shadow:0 0 0 4px #ffffff25}
+.supportJourneySteps>div:not(:last-child)::after{content:"";position:absolute;left:16px;top:35px;height:18px;border-left:1px dashed #ffffff65}
+.supportJourneySteps b,.supportJourneySteps small{display:block}
+.supportJourneySteps b{font-size:13px;color:#fff}
+.supportJourneySteps small{font-size:11px;color:#d2e9f9;line-height:1.3;margin-top:2px}
+.supportJourneyFooter{font-size:10px;font-weight:700;letter-spacing:.06em;color:#cdeaff;margin-top:auto;padding-top:24px}
+.supportJourneyMain{min-width:0;padding:clamp(23px,3.1vw,42px)}
+.supportJourneyProgress{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px;color:var(--dim);font-size:10px;font-weight:800;letter-spacing:.11em}
+.supportJourneyProgress>div{display:flex;gap:5px;width:82px}
+.supportJourneyProgress i{height:4px;flex:1;border-radius:8px;background:#bed8e9}
+.supportJourneyProgress i:first-child,.supportJourneyProgress i[data-done=true]{background:#0875bd}
+.supportJourneyStep{min-width:0}
+.supportJourneyStep>h3{font-size:clamp(24px,2.5vw,35px);letter-spacing:-.045em;line-height:1.13;margin:0;color:var(--ink);outline:none}
+.supportJourneyStep>p{margin:9px 0 22px;font-size:14px;line-height:1.5;color:var(--dim)}
+.supportChoiceGrid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.shell .supportChoice{appearance:none;min-width:0;display:flex;align-items:center;text-align:left;gap:11px;min-height:112px;padding:13px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 3px 10px #073b6807;cursor:pointer}
+.shell .supportChoice:last-child{grid-column:1/-1;min-height:88px}
+.supportChoiceIcon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:13px;background:var(--ice);color:var(--blue);border:1px solid var(--line)}
+.supportChoiceText{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.supportChoiceText>small{font-size:10px;color:var(--dim);line-height:1.2}
+.supportChoiceText>b{font-size:16px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.supportChoiceText>span{font-size:11px;color:var(--dim);line-height:1.35}
+.supportChoiceArrow{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;color:var(--blue);background:var(--ice)}
+.shell .supportChoice:hover,.shell .supportChoice:focus-visible{border-color:#258fd6;background:var(--ice);box-shadow:0 5px 15px #07558f14}
+.shell .supportChoice:active{transform:scale(.985)}
+.shell .supportChange{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:5px 10px 5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--blue);font-size:12px;font-weight:750;margin-bottom:17px}
+.supportSelected{display:inline-flex;align-items:center;gap:6px;background:var(--ice);color:var(--ink);border:1px solid var(--line);padding:4px 9px;border-radius:20px;font-size:11px;font-weight:750;margin-bottom:9px}
+.supportResultsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
+.supportResultCard{display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--paper);padding:16px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #063b6809}
+.supportResultCard[data-primary=true]{border-color:#7bb9dd;background:var(--ice)}
+.supportResultCard:only-child{grid-column:1/-1;max-width:500px}
+.supportResultIcon{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;flex:none;background:var(--soft);color:var(--blue)}
+.supportResultBody{display:flex;flex-direction:column;min-width:0;flex:1}
+.supportResultBody h3{font-size:15px;line-height:1.25;margin:0 0 6px;letter-spacing:-.02em}
+.supportResultBody p{font-size:12px;line-height:1.45;color:var(--dim);margin:0 0 12px}
+.supportResultValue{font-size:23px;letter-spacing:-.03em;margin-bottom:12px}
+.supportResultBody .supportAction{margin-top:auto;overflow-wrap:anywhere;text-align:left;font-size:12px;min-height:44px;padding:9px 11px}
+.supportResultBody .supportAction svg{flex:none}
+.supportResultBody .supportAddress{margin-bottom:14px}
+.supportResultCard[data-primary=true] .supportAction{background:#075b98;color:#fff!important;border-color:#075b98}
+.supportResultCard .supportAction:hover{border-color:#1688bc}
+.supportAnswerPanel{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+@media(max-width:1150px){.supportJourney{grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr)}.supportChoiceGrid,.supportResultsGrid{grid-template-columns:1fr}.shell .supportChoice,.shell .supportChoice:last-child{min-height:80px}.supportChoiceText>span{font-size:12px}}
+@media(max-width:959px){.supportJourney{grid-template-columns:1fr;border-radius:17px;min-height:0}.supportJourneyBrand{padding:19px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}.supportJourneyEmblem{width:48px;height:48px;border-radius:13px}.supportJourneyEmblem svg{width:29px;height:29px}.supportJourneyBrand h2{font-size:27px;margin:3px 0 4px}.supportJourneyBrand p{font-size:12px;max-width:none}.supportJourneySteps,.supportJourneyFooter{display:none}.supportJourneyMain{padding:18px 14px 21px}.supportJourneyProgress{margin-bottom:16px}.supportJourneyStep>h3{font-size:25px}.supportJourneyStep>p{font-size:13px;margin:7px 0 16px}.supportChoiceGrid{gap:8px}.supportChoiceIcon{width:43px;height:43px}.supportChoiceText>b{font-size:15px}.supportResultCard{padding:14px}}
+@media(prefers-reduced-motion:no-preference){.supportJourneyStep{animation:support-step-in .35s cubic-bezier(.2,.75,.25,1) both}.shell .supportChoice{transition:background .18s,border-color .18s,box-shadow .18s,transform .18s;animation:support-choice-in .45s cubic-bezier(.2,.75,.25,1) var(--choice-delay) backwards}.supportChoiceArrow{transition:transform .2s}.supportChoice:hover .supportChoiceArrow{transform:translateX(3px)}@keyframes support-step-in{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}@keyframes support-choice-in{from{opacity:.45;transform:translateY(9px)}to{opacity:1;transform:none}}}
