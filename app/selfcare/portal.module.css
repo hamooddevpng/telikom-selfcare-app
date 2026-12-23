@@ -551,3 +551,71 @@
 @media(min-width:1400px){
  .topBanner[data-overview=true]{aspect-ratio:1498/343}
 }
+
+/* Desktop Wantok dashboard: real service shortcuts and responsive plan cards. */
+.webHeroCopy,.webPanel{display:none}
+@media(min-width:960px) and (any-hover:hover) and (any-pointer:fine){
+ .shell[data-desktop-wallpaper=true] .topBanner[data-overview=true]{min-height:280px}
+ .shell[data-desktop-wallpaper=true] .topBanner[data-overview=true] .bannerImage img{object-fit:cover;object-position:right center}
+ .shell[data-desktop-wallpaper=true] .topBanner[data-overview=true] .heroText{padding-top:0;width:58%;text-shadow:none}
+ .shell[data-desktop-wallpaper=true] .topBanner[data-overview=true] .heroText>span{color:#073b68;text-shadow:0 1px 2px #ffffff90}
+ .shell[data-desktop-wallpaper=true] .topBanner[data-overview=true] .heroText h1{color:#073b68;font-size:clamp(58px,6vw,90px);margin:3px 0 5px;text-shadow:0 1px 1px #ffffff78}
+ .webHeroCopy{display:block;position:relative;max-width:540px}
+ .webHeroCopy p{margin:0 0 10px;color:#073b68;font-size:clamp(16px,1.6vw,23px);font-weight:740;text-shadow:0 1px 2px #ffffff90}
+ .webHeroCopy>div{display:flex;flex-wrap:wrap;gap:8px}
+ .webHeroCopy button{display:inline-flex;align-items:center;gap:6px;min-height:42px;border:1px solid #fff9;background:#075b98;color:#fff;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:780;box-shadow:0 4px 12px #063b6e24}
+ .webHeroCopy button+button{background:#ffffffdf;color:#073b68;border-color:#b3d8ee}
+ .shell[data-desktop-wallpaper=true] .topBanner[data-overview=true] .artCaption{left:auto;right:16px;bottom:12px;background:#063b6dd9}
+ .shell[data-desktop-wallpaper=true] .dashboardContent{grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:16px;align-items:stretch;margin-bottom:22px}
+ .shell[data-desktop-wallpaper=true] .dashboardContent .recent{grid-column:1;min-height:164px}
+ .webPanel{display:block;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 4px 15px #07558f08}
+ .webPanelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+ .webPanel h2{font-size:20px;letter-spacing:-.035em;margin:0;line-height:1.15}
+ .webPanelHead>button{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:0;background:none;color:var(--blue);font-size:12px;font-weight:780;white-space:nowrap}
+ .webServices{grid-column:2}
+ .webServiceList{display:grid;gap:6px}
+ .webServiceList>button{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;width:100%;background:var(--ice);border:1px solid transparent;border-radius:9px;padding:7px 9px}
+ .webServiceList>button[aria-pressed=true]{border-color:var(--line);background:var(--soft)}
+ .webServiceList i{display:grid;place-items:center;flex:none;width:33px;height:33px;background:var(--paper);border-radius:9px;color:var(--blue)}
+ .webServiceList>button>span{flex:1;min-width:0}
+ .webServiceList b,.webServiceList small{display:block;overflow-wrap:anywhere}
+ .webServiceList b{font-size:13px}.webServiceList small{color:var(--dim);font-size:11px}
+ .webOffers,.webSupport{grid-column:1/-1}
+ .webOfferGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .webOfferGrid>button{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:start;gap:4px;min-width:0;min-height:140px;padding:13px 14px;text-align:left;color:#fff;border:0;border-radius:12px;background:linear-gradient(125deg,#07558f,#1482c4)}
+ .webOfferGrid>button[data-tone="1"]{background:linear-gradient(125deg,#0b3f79,#266ac1)}
+ .webOfferGrid>button[data-tone="2"]{background:linear-gradient(125deg,#08376c,#147ba5)}
+ .webOfferGrid>button::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 100% 0%,#c2ebff57,transparent 60%),repeating-radial-gradient(ellipse at 110% 110%,transparent 0 18px,#c9eeff25 19px 20px,transparent 21px 30px);pointer-events:none}
+ .webOfferGrid>button>span{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;font-size:11px;font-weight:750}
+ .webOfferGrid strong{font-size:30px;font-weight:820;line-height:1.04;letter-spacing:-.045em}
+ .webOfferGrid small{font-size:12px;color:#e5f3ff}
+ .webOfferGrid>button>span:last-child{border-top:1px solid #ffffff38;margin-top:auto;padding-top:7px}
+ .webOfferGrid b{font-size:17px}
+ .webSupport{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center;gap:16px;overflow:hidden;background:var(--ice)}
+ .webSupport::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,var(--ice) 15%,transparent 80%),url('/concept-art/wantok-wallpaper-row.svg') center/1260px 56px repeat;opacity:.1;pointer-events:none}
+ .webSupport>div:first-child>small{font-size:10px;letter-spacing:.09em;font-weight:800;color:var(--blue)}
+ .webSupport p{margin:8px 0 0;color:var(--dim);font-size:13px;max-width:32ch}
+ .webSupportActions{display:grid;gap:6px}
+ .webSupportActions>button,.webSupportActions>a{display:flex;align-items:center;gap:9px;padding:9px 10px;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--paper);text-decoration:none;text-align:left;color:var(--blue)}
+ .webSupportActions>button>span,.webSupportActions>a>span{flex:1;min-width:0}
+ .webSupportActions b,.webSupportActions small{display:block}
+ .webSupportActions b{font-size:13px}.webSupportActions small{font-size:11px;color:var(--dim)}
+}
+@media(min-width:960px) and (max-width:1150px){
+ .webHeroCopy p{font-size:16px;margin-bottom:8px}
+ .webHeroCopy button{min-height:37px;padding:6px 9px;font-size:11px}
+ .webPanel h2{font-size:17px}
+ .webPanel{padding:12px}
+ .webOfferGrid>button{padding:10px}
+}
+@media(min-width:960px) and (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
+ .webHeroCopy{animation:wantok-reveal .7s ease-out .24s backwards}
+ .webPanel{animation:wantok-panel .6s cubic-bezier(.18,.8,.25,1) .35s backwards}
+ .webOfferGrid>button{animation:wantok-action .6s cubic-bezier(.16,.85,.27,1.15) .5s backwards}
+ .webOfferGrid>button:nth-child(2){animation-delay:.59s}
+ .webOfferGrid>button:nth-child(3){animation-delay:.68s}
+ .webOfferGrid>button::before{animation:web-offer-glow 9s ease-in-out infinite alternate}
+ .webHeroCopy button:hover,.webOfferGrid>button:hover,.webSupportActions>*:hover{transform:translateY(-3px);box-shadow:0 7px 16px #07558f29}
+ .webServiceList>button:hover{border-color:var(--blue)}
+ @keyframes web-offer-glow{from{opacity:.55}to{opacity:1}}
+}
