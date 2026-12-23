@@ -619,3 +619,42 @@
  .webServiceList>button:hover{border-color:var(--blue)}
  @keyframes web-offer-glow{from{opacity:.55}to{opacity:1}}
 }
+
+/* Horizontal featured-plan deck, with visible denominations on every card.
+   Keep the catalogue's flip treatment separate from this homepage interaction. */
+@media(min-width:960px) and (any-hover:hover) and (any-pointer:fine){
+ .webPlanStack{display:flex;align-items:stretch;isolation:isolate;min-width:0;padding:6px 1px 8px;--rail:clamp(68px,6.1vw,92px)}
+ .webStackCard{position:relative;isolation:isolate;display:flex;flex:0 0 var(--rail);min-width:0;height:174px;overflow:hidden;color:#fff;border:1px solid #ffffff5c;border-radius:15px;background:linear-gradient(125deg,#0b447f,#178ac5);box-shadow:0 5px 14px #073b6829;z-index:calc(5 - var(--stack-index))}
+ .webStackCard+.webStackCard{margin-left:-10px}
+ .webStackCard[data-open=true]{flex:1 1 0;z-index:6}
+ .webStackCard[data-tone="1"]{background:linear-gradient(145deg,#10427e,#316cb4)}
+ .webStackCard[data-tone="2"]{background:linear-gradient(145deg,#07558f,#178cc8)}
+ .webStackCard[data-tone="3"]{background:linear-gradient(145deg,#163a78,#507cbe)}
+ .webStackCard[data-tone="4"]{background:linear-gradient(145deg,#073b68,#1489ab)}
+ .webStackCard::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 100% 0%,#d6f4ff35,transparent 65%),repeating-radial-gradient(ellipse at 110% 110%,transparent 0 21px,#c9eeff1f 22px 23px,transparent 24px 35px)}
+ .webStackPrice{display:flex;align-items:center;justify-content:center;gap:2px;flex:0 0 calc(var(--rail) - 8px);height:100%;padding:0 5px;border:0;background:transparent;color:#fff;font-variant-numeric:tabular-nums}
+ .webStackPrice small{font-weight:800;font-size:15px;align-self:center;margin-top:-14px}
+ .webStackPrice b{font-size:clamp(23px,2.7vw,36px);font-weight:850;letter-spacing:-.065em;line-height:1}
+ .webStackPrice:focus-visible,.webStackChoose:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+ .webStackCard[data-open=true] .webStackPrice{background:#062f632a;border-right:1px solid #ffffff30}
+ .webStackDetails{display:flex;flex:1;flex-direction:column;min-width:0;gap:3px;padding:15px 18px 12px 14px;visibility:hidden;opacity:0}
+ .webStackCard[data-open=true] .webStackDetails{visibility:visible;opacity:1}
+ .webStackLabel{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;font-weight:750;white-space:nowrap}
+ .webStackDetails>strong{font-size:clamp(30px,3vw,42px);font-weight:830;line-height:1.05;letter-spacing:-.045em;white-space:nowrap}
+ .webStackDetails>small{color:#e1f3ff;font-size:13px;white-space:nowrap}
+ .webStackChoose{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;min-height:36px;padding:5px 10px;border:1px solid #ffffff70;border-radius:8px;background:#ffffffeb;color:#07558f!important;font-size:12px;font-weight:800;white-space:nowrap}
+ .webStackChoose:hover{background:#fff}
+}
+@media(min-width:960px) and (max-width:1150px) and (any-hover:hover) and (any-pointer:fine){
+ .webPlanStack{--rail:61px}
+ .webStackDetails{padding-inline:9px 12px}
+ .webStackPrice b{font-size:24px}
+}
+@media(min-width:960px) and (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
+ .webStackCard{transition:flex-basis .58s cubic-bezier(.22,.72,.19,1),flex-grow .58s cubic-bezier(.22,.72,.19,1),box-shadow .25s ease}
+ .webStackDetails{transition:opacity .15s ease,visibility 0s linear .15s}
+ .webStackCard[data-open=true] .webStackDetails{transition:opacity .25s ease .24s,visibility 0s linear .24s}
+ .webPlanStack[data-dealt=true] .webStackCard{animation:horizontal-plan-deal .78s cubic-bezier(.16,.8,.25,1) backwards;animation-delay:calc(var(--stack-index)*85ms)}
+ .webStackCard[data-open=true]{box-shadow:0 9px 22px #07558f38}
+ @keyframes horizontal-plan-deal{0%{opacity:.35;transform:translateX(calc((2 - var(--stack-index))*45px)) scale(.94)}65%{opacity:1;transform:translateX(0) scale(1.015)}100%{transform:none}}
+}

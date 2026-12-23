@@ -54,6 +54,38 @@ const labelStatus={completed:'Completed',declined:'Declined · No charge',pendin
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function Field({label,children}){return <label className={styles.field}><span>{label}</span>{children}</label>}
 // Animate the displayed figure only; account state and calculations stay untouched.
+function FeaturedPlanStack({offers,onChoose}){
+ const [active,setActive]=useState(()=>Math.floor(offers.length/2));
+ const [dealt,setDealt]=useState(false);
+ const stack=useRef(null);
+ useEffect(()=>{
+  const node=stack.current;
+  if(!node)return;
+  if(!('IntersectionObserver' in window)){setDealt(true);return;}
+  const observer=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){setDealt(true);observer.disconnect();}
+  },{threshold:.18});
+  observer.observe(node);
+  return ()=>observer.disconnect();
+ },[]);
+ return <div ref={stack} className={styles.webPlanStack} data-dealt={dealt} aria-label="Featured plan cards">
+  {offers.map((offer,i)=>{
+   const open=i===active;
+   return <article key={offer.id} className={styles.webStackCard} data-tone={i} data-open={open} style={{'--stack-index':i}} onPointerEnter={e=>{
+    if(e.pointerType==='mouse'&&!stack.current?.contains(document.activeElement))setActive(i);
+   }}>
+    <button type="button" className={styles.webStackPrice} aria-expanded={open} aria-label={'Show '+offer.name+' '+money(offer.price)} onFocus={()=>setActive(i)} onClick={()=>setActive(i)}>
+     <small>K</small><b>{offer.price/100}</b>
+    </button>
+    <div className={styles.webStackDetails} aria-hidden={!open} inert={!open||undefined}>
+     <div className={styles.webStackLabel}><span>{planCategories[offer.category]}</span><Icon name="Plans" size={22}/></div>
+     <strong>{offer.data}</strong><small>{offer.validity}</small>
+     <button type="button" className={styles.webStackChoose} onClick={()=>onChoose(offer)} aria-label={'Explore '+offer.name}>Choose plan <Icon name="Arrow" size={17}/></button>
+    </div>
+   </article>;
+  })}
+ </div>;
+}
 function CountUp({value,format=String,ready=true}){
  const [shown,setShown]=useState(0);
  useEffect(()=>{
@@ -275,7 +307,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
   filtersOpen:catalogueFilters,onFilters:()=>CatalogueFilters(!catalogueFilters),
   onComparison:()=>go('Comparison',{query,compareType:section==='Airtime cards'?'airtime':'plans'})};
  const filledCatalogue=signedIn&&prepaid&&['Plans','Airtime cards'].includes(section);
- const desktopPlans=['gutpela-1-day-k3','gutpela-7-day-k10','gutpela-30-day-k50'].map(id=>websitePlans.find(offer=>offer.id===id)).filter(Boolean);
+ const desktopPlans=['gutpela-1-day-k3','gutpela-3-day-k5','gutpela-7-day-k10','gutpela-14-day-k25','gutpela-30-day-k50'].map(id=>websitePlans.find(offer=>offer.id===id)).filter(Boolean);
  const overview=<>
   <div className={styles.dashboardContent}>
    <section className={styles.balanceBoard} aria-label="Service balance">
@@ -298,7 +330,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
     </section>
     {prepaid&&<section className={styles.webPanel+' '+styles.webOffers} aria-label="Explore data plans">
      <div className={styles.webPanelHead}><h2>Find your next data plan</h2><button type="button" onClick={goPlans}>Browse all plans <Icon name="Arrow" size={16}/></button></div>
-     <div className={styles.webOfferGrid}>{desktopPlans.map((offer,i)=><button key={offer.id} type="button" data-tone={i} onClick={()=>chooseBundle(offer)} aria-label={'Explore '+offer.name}><span>{planCategories[offer.category]} <Icon name="Plans" size={22}/></span><strong>{offer.data}</strong><small>{offer.validity}</small><span><b>{money(offer.price)}</b><Icon name="Arrow" size={18}/></span></button>)}</div>
+     <FeaturedPlanStack offers={desktopPlans} onChoose={chooseBundle}/>
     </section>}
     <section className={styles.webPanel+' '+styles.webSupport} aria-label="Support and more services">
      <div><small>HERE FOR YOU</small><h2>More ways to stay connected.</h2><p>Manage your services or get help from Telikom.</p></div>
