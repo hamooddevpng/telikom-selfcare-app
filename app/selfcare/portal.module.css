@@ -473,3 +473,72 @@
  .shell[data-desktop-wallpaper=true]::after{right:6px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20540%22%20fill%3D%22none%22%20color%3D%22%230066cc%22%20stroke%3D%22%230066cc%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(12%2012)%20scale(3.2)%22%3E%3Cpath%20d%3D%22M6%2027q12-5%2017-18%203%209%209%2014l7-7%206%201-6%205q1%2013-13%2016C17%2040%209%2034%206%2027ZM25%2036C24%2048%2015%2055%203%2057m24-20C29%2049%2022%2057%2012%2059m19-22C36%2048%2031%2055%2023%2060M10%2027q9%202%2015-7M16%2031q8%201%2013-6M28%2033l4-4%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2219%22%20r%3D%22.8%22%20fill%3D%22currentColor%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(27%20190)%20scale(2.7)%22%3E%3Cpath%20d%3D%22M25%204c-11%200-19%209-19%2023s8%2025%2019%2029c11-4%2019-15%2019-29S36%204%2025%204ZM25%207v45M12%2017l6-6%205%206-5%205-6-5Zm15%200%205-6%206%206-6%205-5-5ZM11%2028q7-6%2012%201-6%208-12-1Zm16%201q5-7%2012-1-6%209-12%201ZM19%2039l6-7%206%207-6%204-6-4ZM15%2047l10%206%2010-6M8%2011l-5%207m39-7%205%207%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(12%20368)%20scale(3.2)%22%3E%3Cpath%20d%3D%22M5%208h40v44H5zM10%2013h30v34H10zM10%2013l15%2017%2015-17M10%2047l15-17%2015%2017M5%208l5%205m35-5-5%205M5%2052l5-5m35%205-5-5M16%2013l9%2011%209-11M16%2047l9-11%209%2011M10%2022l7%208-7%208m30-16-7%208%207%208%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
  .shell[data-desktop-wallpaper=true][data-theme=dark]::before,.shell[data-desktop-wallpaper=true][data-theme=dark]::after{filter:brightness(1.8);opacity:.22}
 }
+
+/* Keep the entire Wantok photograph in frame, using its native aspect ratio.
+   Mobile uses the existing square crop; the desktop image is 737 by 314. */
+.topBanner[data-overview=true]{display:flex;flex-direction:column;aspect-ratio:737/314}
+.topBanner[data-overview=true] .hero{flex:1;min-height:0}
+.topBanner[data-overview=true] .header{flex-shrink:0}
+.bannerImage picture{display:block;width:100%;height:100%}
+.topBanner[data-overview=true] .bannerImage img{object-fit:contain;object-position:center}
+@media(max-width:689px){
+ .topBanner[data-overview=true]{aspect-ratio:1}
+ .topBanner[data-overview=true] .heroText h1{font-size:clamp(49px,14vw,82px)}
+}
+@media(min-width:960px){
+ .appFrame[data-signed-in=true]:has(.topBanner[data-overview=true]) .nav{min-height:100%}
+}
+.counterAccessible{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.dashboardContent .dataCard>strong,.dashboardContent .recent>button>b{font-variant-numeric:tabular-nums}
+.dashboardContent .dataFoot>span[aria-hidden=true]{display:inline;color:inherit}
+.dashboardContent .dataFoot>span.counterAccessible{display:block}
+
+/* Wantok overview motion: visual accents only, no layout shifts or click delays. */
+@media(prefers-reduced-motion:no-preference){
+ .topBanner[data-overview=true] .bannerImage img{animation:wantok-photo-arrival 1.8s ease-out backwards}
+ .topBanner[data-overview=true] .hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(110deg,transparent 24%,rgba(222,246,255,.20) 48%,transparent 70%);opacity:0;animation:wantok-sky-light 3.6s ease-in-out}
+ .topBanner[data-overview=true] .heroText>span{display:inline-block;animation:wantok-reveal .55s ease-out backwards}
+ .topBanner[data-overview=true] .heroText h1{animation:wantok-title .8s cubic-bezier(.16,.8,.24,1) .1s backwards}
+ .topBanner[data-overview=true] .artCaption{animation:wantok-reveal .6s ease-out .36s backwards}
+ .dashboardContent .balanceBoard{animation:wantok-panel .65s cubic-bezier(.18,.8,.25,1) .12s backwards}
+ .dashboardContent .airtime>.primary{position:relative;overflow:hidden}
+ .dashboardContent .airtime>.primary::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#ffffff36 50%,transparent 75%);opacity:0;animation:wantok-glint 1.25s ease .85s backwards}
+ .dashboardContent .meterBar{overflow:hidden}
+ .dashboardContent .meterBar i{transform-origin:left center;animation:wantok-meter 1.15s cubic-bezier(.18,.8,.22,1) backwards}
+ .dashboardContent .quick{animation:wantok-panel .66s cubic-bezier(.18,.8,.25,1) .24s backwards}
+ .dashboardContent .quick button{animation:wantok-action .62s cubic-bezier(.16,.85,.27,1.15) var(--action-delay) backwards;transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s,background-color .2s,filter .2s}
+ .dashboardContent .quick button:nth-child(1){--action-delay:.36s}
+ .dashboardContent .quick button:nth-child(2){--action-delay:.45s}
+ .dashboardContent .quick button:nth-child(3){--action-delay:.54s}
+ .dashboardContent .quick button svg{transform-origin:center;transform-box:fill-box}
+ .dashboardContent .quick button:nth-child(1) svg{animation:wantok-plan-icon .72s ease .66s backwards}
+ .dashboardContent .quick button:nth-child(2) svg{animation:wantok-voucher-icon .72s ease .79s backwards}
+ .dashboardContent .quick button:nth-child(3) svg{animation:wantok-power-icon .72s ease .92s backwards}
+ .dashboardContent .recent{animation:wantok-panel .65s cubic-bezier(.18,.8,.25,1) .43s backwards}
+ .dashboardContent .recent>button{animation:wantok-row .48s ease-out .55s backwards;transition:transform .2s,background-color .2s,box-shadow .2s}
+ .dashboardContent .recent>button:nth-of-type(2){animation-delay:.65s}
+ .dashboardContent .dataCard{transition:background-color .22s,box-shadow .22s}
+ .dashboardContent .dataCard>span:first-child svg{transition:translate .22s ease}
+ .dashboardContent .quick button:active{transform:scale(.94)}
+ @keyframes wantok-photo-arrival{from{opacity:.8}to{opacity:1}}
+ @keyframes wantok-sky-light{0%,16%{opacity:0;transform:translateX(-65%)}40%{opacity:.62}76%,100%{opacity:0;transform:translateX(65%)}}
+ @keyframes wantok-reveal{from{opacity:.5;transform:translateY(9px)}to{opacity:1;transform:none}}
+ @keyframes wantok-title{from{opacity:.48;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+ @keyframes wantok-panel{from{opacity:.65;transform:translateY(15px)}to{opacity:1;transform:none}}
+ @keyframes wantok-meter{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ @keyframes wantok-glint{0%{opacity:0;transform:translateX(-100%)}22%,65%{opacity:1}100%{opacity:0;transform:translateX(100%)}}
+ @keyframes wantok-action{0%{opacity:.65;transform:translateY(11px) scale(.96)}75%{opacity:1;transform:translateY(-2px)}100%{transform:none}}
+ @keyframes wantok-plan-icon{0%,100%{transform:none}35%{transform:translateY(-5px) rotate(-9deg)}65%{transform:translateY(1px) rotate(3deg)}}
+ @keyframes wantok-voucher-icon{0%,100%{transform:none}35%{transform:rotate(-15deg) scale(1.13)}68%{transform:rotate(7deg)}}
+ @keyframes wantok-power-icon{0%,100%{transform:none}32%{transform:scale(1.23,.9)}60%{transform:scale(.94,1.15)}}
+ @keyframes wantok-row{from{opacity:.65;transform:translateX(8px)}to{opacity:1;transform:none}}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .dashboardContent .quick button:not(:active):hover{transform:translateY(-5px);box-shadow:0 9px 20px #07558f26}
+ .dashboardContent .quick button:nth-child(1):hover svg{animation:wantok-plan-icon .65s ease}
+ .dashboardContent .quick button:nth-child(2):hover svg{animation:wantok-voucher-icon .65s ease}
+ .dashboardContent .quick button:nth-child(3):hover svg{animation:wantok-power-icon .65s ease}
+ .dashboardContent .dataCard:hover{background:var(--soft);box-shadow:inset 0 0 0 1px #258fd655}
+ .dashboardContent .dataCard:hover>span:first-child svg{translate:3px -2px}
+ .dashboardContent .recent>button:not(:active):hover{transform:translateY(-2px);background:var(--ice);box-shadow:0 4px 12px #07558f12}
+}

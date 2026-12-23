@@ -53,6 +53,35 @@ function restoreDemoView(view){
 const labelStatus={completed:'Completed',declined:'Declined · No charge',pending:'Awaiting confirmation'};
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function Field({label,children}){return <label className={styles.field}><span>{label}</span>{children}</label>}
+// Animate the displayed figure only; account state and calculations stay untouched.
+function CountUp({value,format=String,ready=true}){
+ const [shown,setShown]=useState(0);
+ useEffect(()=>{
+  if(!ready)return;
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0;
+  const finish=()=>{cancelAnimationFrame(frame);setShown(value);};
+  if(media.matches||!Number.isFinite(value)){finish();return;}
+  setShown(0);
+  const start=performance.now(),duration=1150;
+  const tick=now=>{
+   const progress=Math.min(1,Math.max(0,(now-start)/duration));
+   setShown(progress===1?value:value*(1-Math.pow(1-progress,3)));
+   if(progress<1)frame=requestAnimationFrame(tick);
+  };
+  const motionChange=()=>{if(media.matches)finish();};
+  media.addEventListener('change',motionChange);
+  frame=requestAnimationFrame(tick);
+  return ()=>{cancelAnimationFrame(frame);media.removeEventListener('change',motionChange);};
+ },[value,ready]);
+ return <><span className={styles.counterAccessible}>{format(value)}</span><span aria-hidden="true">{format(ready?shown:0)}</span></>;
+}
+function DataCount({usage,ready}){
+ const label=usage.replace(' GB remaining','').replace(' remaining','');
+ if(!/^\d+(?:\.\d+)?$/.test(label))return label;
+ const digits=label.includes('.')?label.split('.')[1].length:0;
+ return <CountUp value={Number(label)} format={n=>n.toFixed(digits)} ready={ready}/>;
+}
 export default function Portal({variant,access,initialSection='Overview'}){
  const title='Wantok';
  const [desktopWallpaper,setDesktopWallpaper]=useState(false);
@@ -249,18 +278,18 @@ export default function Portal({variant,access,initialSection='Overview'}){
  const overview=<>
   <div className={styles.dashboardContent}>
    <section className={styles.balanceBoard} aria-label="Service balance">
-    <div className={styles.airtime}><div className={styles.servicePick}><Icon name="Account" size={16}/><span aria-hidden="true"><b>{a.name}</b><small>{fmtNumber(a.number)}</small></span><Icon name="Chevron" size={14}/>{servicePicker}</div> {prepaid?<><span>Airtime balance</span><strong>{money(a.balance)}</strong>
+    <div className={styles.airtime}><div className={styles.servicePick}><Icon name="Account" size={16}/><span aria-hidden="true"><b>{a.name}</b><small>{fmtNumber(a.number)}</small></span><Icon name="Chevron" size={14}/>{servicePicker}</div> {prepaid?<><span>Airtime balance</span><strong><CountUp value={a.balance} format={n=>money(Math.round(n))} ready={ready}/></strong>
      <button className={styles.primary} type="button" data-feedback="topup" onClick={()=>recharge()}><Icon name="Arrow" size={18}/>Top up</button></>:
      <div className={styles.serviceType}><span>Service type</span><b>{a.type}</b></div>}
     </div>
-    <button type="button" aria-label="View usage" data-feedback="usage" className={styles.dataCard} onClick={()=>go('Usage')}><span>{prepaid?'Weekly Data':a.type}<Icon name="Arrow" size={16}/></span><strong>{a.usage.replace(' GB remaining','').replace(' remaining','')}<small> GB left</small></strong><span className={styles.meterBar} aria-hidden="true"><i/></span><small className={styles.dataFoot}>{prepaid?'Renews in 3 days':'View data breakdown'}{prepaid&&<span>5 GB total</span>}</small></button>
+    <button type="button" aria-label="View usage" data-feedback="usage" className={styles.dataCard} onClick={()=>go('Usage')}><span>{prepaid?'Weekly Data':a.type}<Icon name="Arrow" size={16}/></span><strong><DataCount usage={a.usage} ready={ready}/><small> GB left</small></strong><span className={styles.meterBar} aria-hidden="true"><i/></span><small className={styles.dataFoot}>{prepaid?<>Renews in <CountUp value={3} format={n=>String(Math.round(n))} ready={ready}/> days</>:'View data breakdown'}{prepaid&&<span><CountUp value={5} format={n=>String(Math.round(n))} ready={ready}/> GB total</span>}</small></button>
    </section>
    <section className={styles.quick}><h2>Quick actions</h2><div>
     <button type="button" data-feedback="plans" onClick={goPlans}><Icon name="Plans"/>Buy data</button>
     <button type="button" data-feedback="voucher" onClick={()=>recharge('voucher')}><Icon name="Voucher"/>Voucher</button>
     <button type="button" data-feedback="power" onClick={()=>recharge('power')}><Icon name="Recharge"/>GetPawa</button>
    </div></section>
-   <section className={styles.recent}><div><h2>Activity</h2>{button('View all',()=>go('Activity'))}</div>{s.receipts.filter(r=>r.service===a.number).slice(0,2).length?s.receipts.filter(r=>r.service===a.number).slice(0,2).map(r=><button type="button" key={r.reference} onClick={()=>go('Activity',{receipt:r})}><span><b>{r.label}</b><small>{day(r.date)} · {r.method}</small></span><b>{money(r.total)}</b></button>):<p>No transactions yet.</p>}</section>
+   <section className={styles.recent}><div><h2>Activity</h2>{button('View all',()=>go('Activity'))}</div>{s.receipts.filter(r=>r.service===a.number).slice(0,2).length?s.receipts.filter(r=>r.service===a.number).slice(0,2).map(r=><button type="button" key={r.reference} onClick={()=>go('Activity',{receipt:r})}><span><b>{r.label}</b><small>{day(r.date)} · {r.method}</small></span><b><CountUp value={r.total} format={n=>money(Math.round(n))} ready={ready}/></b></button>):<p>No transactions yet.</p>}</section>
   </div></>;
  const rechargePane=<section className={styles.card}><h2>{kind==='topup'?'Top up airtime':kindNames[kind]}</h2><p className={styles.screenHint}>{a.name} · {fmtNumber(a.number)}</p>{!returnPlan&&servicePicker}<div className={styles.rechargeTypes} aria-label="Recharge options">{Object.entries(kindNames).map(([k,v])=><button type="button" key={k} data-feedback={k} aria-pressed={kind===k} onClick={()=>{Kind(k);Form(k==='loan'?{...clean,amount:'3'}:k==='power'?{...clean,amount:'50'}:clean);ErrorText('');}}><Icon name={rechargeIcons[k]} size={17}/>{v}</button>)}</div>
  {kind==='topup'&&<><div className={styles.presets}>{['5','10','20','50'].map(v=><button type="button" key={v} data-feedback="amount" aria-pressed={form.amount===v} onClick={()=>setField('amount',v)}>{money(Number(v)*100)}</button>)}</div>{!returnPlan&&button('Browse airtime cards',showAirtime)}</>}
@@ -285,7 +314,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
   {desktopWallpaper&&<div className={styles.glyphWallpaper} aria-hidden="true"><div className={styles.glyphField}/></div>}
   <div className={styles.appFrame} data-signed-in={signedIn} inert={overlay||undefined}>
    <div className={styles.topBanner} data-overview={signedIn&&section==='Overview'}>
-    <div className={styles.bannerImage} data-artwork="wantok" aria-hidden="true"><img alt="" src="/demo-art/wide" fetchPriority="high"/></div>
+    <div className={styles.bannerImage} data-artwork="wantok" aria-hidden="true"><picture>{signedIn&&section==='Overview'&&<source media="(max-width:689px)" srcSet="/demo-art/mobile"/>}<img alt="" src="/demo-art/wide" fetchPriority="high"/></picture></div>
     <header className={styles.header}><button type="button" aria-label="Home" onClick={()=>go('Overview')}><picture><source media="(prefers-reduced-motion: reduce)" srcSet="/concept-art/logo-light.svg"/><img className={styles.brand} src="/concept-art/logo-light-animated.svg" alt="Telikom"/></picture></button><div>
     {signedIn&&<button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button>}
    </div></header>
