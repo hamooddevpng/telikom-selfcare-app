@@ -381,7 +381,7 @@ export default function Portal({variant,access,initialSection='Overview'}){
     {signedIn&&<button className={styles.avatar} type="button" aria-label="Your services" data-feedback="account" onClick={()=>go('My account')}>{s.profile.name.trim().charAt(0).toUpperCase()||'T'}</button>}
    </div></header>
     {signedIn&&section==='Overview'&&<section className={styles.hero} data-variant="wantok">
-     <div className={styles.heroText}><span>Your Telikom</span><h1>{title}</h1>{desktopWallpaper&&<div className={styles.webHeroCopy}><p>Stay close to your wantoks, wherever life takes you.</p><div>{prepaid&&<button type="button" onClick={goPlans}><Icon name="Plans" size={18}/> Explore data plans <Icon name="Arrow" size={17}/></button>}<button type="button" onClick={()=>go('My account')}><Icon name="Account" size={18}/> Manage my services</button></div></div>}</div>
+     <div className={styles.heroText}><span>Your Telikom</span><h1>{title}</h1><div className={styles.webHeroCopy}><p>Stay close to your wantoks, wherever life takes you.</p><div>{prepaid&&<button type="button" onClick={goPlans}><Icon name="Plans" size={18}/> Explore data plans <Icon name="Arrow" size={17}/></button>}<button type="button" onClick={()=>go('My account')}><Icon name="Account" size={18}/> Manage my services</button></div></div></div>
      <span className={styles.artCaption}>Papua New Guinea</span>
     </section>}
    </div>

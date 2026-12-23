@@ -699,3 +699,39 @@
 @media(min-width:960px){
  .appFrame[data-signed-in=true] > .topBanner[data-overview=false] ~ .appContent{padding-block-start:clamp(24px,2.2vw,36px);padding-block-end:24px}
 }
+
+/* The same Wantok message and shortcuts are available on phones.
+   Keep the people visible: copy stays on the blue side, actions sit low. */
+@media(max-width:959px){
+ .topBanner[data-overview=true] .heroText{position:static;padding-top:5px;text-shadow:none}
+ .topBanner[data-overview=true] .heroText>span{color:#073b68;text-shadow:0 1px 2px #ffffffa0}
+ .topBanner[data-overview=true] .heroText h1{color:#073b68;text-shadow:0 1px 2px #ffffff80;margin:4px 0 7px}
+ .topBanner[data-overview=true] .webHeroCopy{display:block}
+ .topBanner[data-overview=true] .webHeroCopy p{color:#073b68;font-size:clamp(14px,3.6vw,19px);font-weight:750;line-height:1.25;max-width:52%;margin:0;text-shadow:0 1px 2px #ffffffb0}
+ .topBanner[data-overview=true] .webHeroCopy>div{position:absolute;z-index:2;bottom:12px;left:var(--edge);right:var(--edge);display:flex;gap:7px}
+ .topBanner[data-overview=true] .webHeroCopy button{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:7px 6px;border:1px solid #ffffffab;border-radius:9px;background:#075b98;color:#fff;font-size:12px;line-height:1.15;font-weight:800;box-shadow:0 4px 12px #063b6e30}
+ .topBanner[data-overview=true] .webHeroCopy button+button{background:#f5fbff;color:#073b68;border-color:#c0ddf0}
+ .topBanner[data-overview=true] .webHeroCopy button svg{flex:none}
+ .topBanner[data-overview=true] .webHeroCopy button svg:last-child:not(:first-child){display:none}
+ .topBanner[data-overview=true] .artCaption{bottom:66px;font-size:9px}
+}
+@media(min-width:690px) and (max-width:959px){
+ .topBanner[data-overview=true] .webHeroCopy p{max-width:46%}
+ .topBanner[data-overview=true] .webHeroCopy>div{right:auto;width:min(49%,350px)}
+}
+@media(max-width:359px){
+ .topBanner[data-overview=true] .webHeroCopy button{font-size:11px;gap:4px}
+ .topBanner[data-overview=true] .webHeroCopy button svg{width:15px;height:15px}
+}
+@media(max-width:959px) and (prefers-reduced-motion:no-preference){
+ .topBanner[data-overview=true] .webHeroCopy p{animation:wantok-reveal .55s ease-out .18s backwards}
+ .topBanner[data-overview=true] .webHeroCopy button{animation:wantok-reveal .55s ease-out .32s backwards}
+ .topBanner[data-overview=true] .webHeroCopy button+button{animation-delay:.43s}
+}
+@media(min-width:960px){
+ .shell[data-desktop-wallpaper=false] .webHeroCopy{display:block;max-width:520px}
+ .shell[data-desktop-wallpaper=false] .webHeroCopy p{color:#fff;font-weight:740;margin:0 0 9px}
+ .shell[data-desktop-wallpaper=false] .webHeroCopy>div{display:flex;gap:8px;flex-wrap:wrap}
+ .shell[data-desktop-wallpaper=false] .webHeroCopy button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid #fff9;border-radius:9px;background:#075b98;color:#fff;font-weight:780;font-size:12px}
+ .shell[data-desktop-wallpaper=false] .webHeroCopy button+button{background:#f5fbff;color:#073b68}
+}
