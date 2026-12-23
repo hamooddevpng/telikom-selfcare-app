@@ -49,7 +49,6 @@ function PlanFlipCard({offer,index,onChoose}){
   <div className={styles.flipInner}>
    <button ref={front} type="button" className={styles.card+' '+styles.flipFront} data-catalogue-card="plan" data-feedback="plans" aria-label={offer.name+' · '+money(offer.price)} aria-hidden={flipped} tabIndex={flipped?-1:0} inert={flipped||undefined} onClick={()=>show(true,true)}>
     <CardArt offer={offer} isAirtime={false}/>
-    <span className={styles.cardAction}>View plan <Icon name="Transfer" size={17}/></span>
    </button>
    <div className={styles.flipBack} aria-hidden={!flipped} inert={!flipped||undefined}>
     <div className={styles.flipHeading}><div><span>{categories[offer.category]}</span><h3>{offer.name}</h3></div><button ref={back} type="button" className={styles.flipReturn} aria-label={'Show card artwork for '+offer.name} onClick={()=>show(false,true)}><Icon name="Back" size={14}/>Card</button></div>
