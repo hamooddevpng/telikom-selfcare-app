@@ -624,7 +624,9 @@
 @media(min-width:960px) and (any-hover:hover) and (any-pointer:fine){
  .webPlanStack{position:relative;isolation:isolate;max-width:880px;margin-inline:auto;height:240px;--plan-width:clamp(270px,38%,310px)}
  .webPlanPosition{position:absolute;top:50%;left:calc(28px + (100% - var(--plan-width) - 56px)*var(--plan-position));width:var(--plan-width);transform:translate(var(--scatter-x),calc(-50% + var(--scatter-y))) rotate(var(--scatter-angle))}
+ /* Overlap from the left so the original price panel on each right edge stays visible. */
  .webPlanStack[data-stacked=true] .webPlanPosition{transform:translateY(-50%)}
+ .webPlanPosition{z-index:calc(0 - var(--plan-order))}
  .webPlanPosition:hover,.webPlanPosition:focus-within{z-index:1}
  .shell .webPlanCard{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper);text-align:start;font-family:"Gibson","Canada Type Gibson",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 16px #10284a24}
  .shell .webPlanCard:active{transform:none}
