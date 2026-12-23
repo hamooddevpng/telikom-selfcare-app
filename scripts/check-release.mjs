@@ -30,7 +30,7 @@ for (const asset of ['logo','mobile','wide']) {
 }
 console.log('All three preview artwork assets are present.');
 
-for(const file of ['logo-light','raggiana-motifs','raggiana-bird','raggiana-wallpaper-row','wantok-wallpaper-row']){
+for(const file of ['logo-light','raggiana-motifs','raggiana-bird','raggiana-wallpaper-row','wantok-wallpaper-row','wantok-wallpaper-row-alt']){
  const svg=await readFile(new URL('../public/concept-art/'+file+'.svg',import.meta.url),'utf8');
  assert.ok(svg.startsWith('<svg')&&svg.includes('</svg>'),file+' reference artwork must render');
 }
