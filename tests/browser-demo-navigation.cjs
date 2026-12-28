@@ -39,7 +39,7 @@ const base=process.env.DEMO_BASE||'http://127.0.0.1:3189';
    assert.equal(await page.locator('a[href^="tel:"]').count(),0);
    await button('Change how I get help').click();
    await page.getByRole('button',{name:/I'm more comfortable Texting/}).click();
-   assert.equal(await page.getByRole('link',{name:'Open WhatsApp',exact:true}).getAttribute('href'),'https://wa.me/67576001555');
+   assert.equal(await page.getByRole('link',{name:'Open enquiry form',exact:true}).getAttribute('href'),'https://www.telikom.com.pg/contact/');
    await button('Change how I get help').click();
    await page.getByRole('button',{name:/I'm more comfortable Visiting a store/}).click();
    await page.getByRole('link',{name:'Open store locator',exact:true}).waitFor({state:'visible'});

@@ -1,30 +1,26 @@
 import {useEffect,useRef,useState} from 'react';
 import {Icon} from './design.jsx';
 import styles from './portal.module.css';
-const channels=[
- ['PhonePlus','Toll-free hotline','1555','Free from any Telikom Limited mobile number','Call 1555','tel:1555'],
- ['Chat','WhatsApp support desk','+675 7600 1555','Instant messaging for data & SIM queries','Chat on WhatsApp','https://wa.me/67576001555'],
- ['Mail','Customer care email','customercare@telikom.com.pg','Written inquiries & fault tickets','Send email','mailto:customercare@telikom.com.pg'],
- ['Building','Waigani headquarters','+675 300 4000','Telikom Rumana Building, Port Moresby','Call reception','tel:+6753004000']
-];
+// Contact details from Telikom's official Contact Us and Retail Stores pages.
+const contactPage='https://www.telikom.com.pg/contact/';
+const retailPage='https://www.telikom.com.pg/locations/retail/';
+const customerEmail='customercare@telikom.com.pg';
+const receptionEmail='Rumana.Reception@telikom.com.pg';
 const departments=[
- ['Customer Care & General Support','Assistance for mobile airtime, data passes, SIM cards, and account billing.','customercare@telikom.com.pg',[['1555','1555'],['+675 7600 3555','+67576003555']]],
- ['Mobile Technical Support','Dedicated support for 4G LTE modems, mobile APN configurations, and SIM care.','Mobile_Support@telikom.com.pg',[['+675 300 4000','+6753004000']]],
- ['Headquarters Reception & Executive Office','Administrative offices, corporate relations, and official postal correspondences.','Rumana.Reception@telikom.com.pg',[['+675 300 4000','+6753004000']]],
- ['Directory Assistance Services','National PNG white & yellow pages telephone directory lookup hotline.','customercare@telikom.com.pg',[['111','111']]]
+ ['Customer Care & General Support','Help with mobile services, data, SIM cards and account enquiries.',customerEmail],
+ ['Head Office Reception','For head office and corporate enquiries.',receptionEmail]
 ];
 const contactFaqs=[
- ['How do I reach Telikom Customer Care from another mobile network?','You can reach Telikom Customer Support from any PNG or international phone number by calling (+675) 7600 3555 or messaging our WhatsApp Support Desk at (+675) 7600 1555.'],
- ['Where is the Telikom Headquarters located in Port Moresby?','Our headquarters is located at Telikom Rumana Building, Kumul Avenue, Waigani, Port Moresby, Papua New Guinea. Postal Address: P.O. Box 1349, Waigani, N.C.D.'],
- ['What are the operating hours for Telikom Customer Support?','Contact our Customer Care Hotline (1555) or WhatsApp Support Desk for assistance. Headquarters reception is open Monday to Friday from 8:00 AM to 5:00 PM.']
+ ['How do I reach Telikom Customer Care?','Telikom lists 1555 and +675 7600 3555 as its customer care numbers. You can also email '+customerEmail+'.'],
+ ['Where is the Telikom Headquarters located in Port Moresby?','Telikom Rumana, Section 136 Allotment 17, Kumul Avenue, Waigani 131. Postal address: PO Box 1349, Waigani.'],
+ ['What are the operating hours for Telikom Customer Support?','Telikom lists its Customer Care team as available 24 hours a day, seven days a week.']
 ];
-const website='https://telikom-frontend.onrender.com';
 function ContactLink({href,children,className}){const external=href.startsWith('https://');return <a href={href} className={className} target={external?'_blank':undefined} rel={external?'noopener noreferrer':undefined}>{children}</a>}
 
 const preferences=[
  {id:'email',icon:'Mail',label:'Emailing',description:'Write to the right support team',title:'Let’s find the right inbox.'},
  {id:'call',icon:'PhonePlus',label:'Calling',description:'Talk to someone directly',title:'Let’s get you talking.'},
- {id:'text',icon:'Chat',label:'Texting',description:'Chat with us on WhatsApp',title:'Send us a message.'},
+ {id:'text',icon:'Chat',label:'Texting',description:'Send a written enquiry',title:'Send us a message.'},
  {id:'visit',icon:'Pin',label:'Visiting a store',description:'Get help face to face',title:'Find help near you.'},
  {id:'self',icon:'Search',label:'Finding answers myself',description:'Explore common questions',title:'Find the answer you need.'}
 ];
@@ -37,23 +33,23 @@ function ResultCard({icon,title,description,children,primary=false}){
 function Action({href,children}){return <ContactLink href={href} className={styles.supportAction}>{children}<Icon name="Arrow" size={16}/></ContactLink>}
 function ContactOptions({method,search,setSearch,faqs}){
  if(method==='email')return <div className={styles.supportResultsGrid}>
-  {departments.filter((row,i,all)=>all.findIndex(r=>r[2].toLowerCase()===row[2].toLowerCase())===i).map(([title,description,email],i)=><ResultCard key={email} icon="Mail" title={title} description={description} primary={i===0}><Action href={'mailto:'+email}>{email}</Action></ResultCard>)}
-  <ResultCard icon="Mail" title="Send an enquiry" description="Use the website contact form for written enquiries and complaints."><Action href={website+'/contact'}>Open enquiry form</Action></ResultCard>
+  {departments.map(([title,description,email],i)=><ResultCard key={email} icon="Mail" title={title} description={description} primary={i===0}><Action href={'mailto:'+email}>{email}</Action></ResultCard>)}
+  <ResultCard icon="Mail" title="Send an enquiry" description="Use the website contact form for written enquiries and complaints."><Action href={contactPage}>Open enquiry form</Action></ResultCard>
  </div>;
  if(method==='call')return <div className={styles.supportResultsGrid}>
-  <ResultCard icon="PhonePlus" title="Customer care hotline" description={channels[0][3]} primary><Action href="tel:1555">Call 1555</Action></ResultCard>
-  <ResultCard icon="PhonePlus" title="Calling from another network" description="General assistance from other mobile networks or international numbers."><Action href="tel:+67576003555">+675 7600 3555</Action></ResultCard>
-  <ResultCard icon="PhonePlus" title="Mobile technical support & headquarters" description="Mobile, modem, SIM and headquarters enquiries."><Action href="tel:+6753004000">+675 300 4000</Action></ResultCard>
-  <ResultCard icon="PhonePlus" title="Directory assistance" description={departments[3][1]}><Action href="tel:111">Call 111</Action></ResultCard>
+  <ResultCard icon="PhonePlus" title="Customer care hotline" description="Telikom Customer Care number." primary><Action href="tel:1555">Call 1555</Action></ResultCard>
+  <ResultCard icon="PhonePlus" title="Customer care alternate number" description="The full Customer Care telephone number listed by Telikom."><Action href="tel:+67576003555">+675 7600 3555</Action></ResultCard>
+  <ResultCard icon="PhonePlus" title="Head office reception" description="For head office and corporate enquiries."><Action href="tel:+6753004000">+675 300 4000</Action></ResultCard>
  </div>;
  if(method==='text')return <div className={styles.supportResultsGrid}>
-  <ResultCard icon="Chat" title={channels[1][1]} description={channels[1][3]} primary><strong className={styles.supportResultValue}>{channels[1][2]}</strong><Action href={channels[1][5]}>Open WhatsApp</Action></ResultCard>
+  <ResultCard icon="Chat" title="Send an enquiry" description="Use Telikom’s online enquiry form to send a message." primary><Action href={contactPage}>Open enquiry form</Action></ResultCard>
+  <ResultCard icon="Mail" title="Customer care email" description="Send a written enquiry to Customer Care."><Action href={'mailto:'+customerEmail}>{customerEmail}</Action></ResultCard>
  </div>;
  if(method==='visit')return <div className={styles.supportResultsGrid}>
-  <ResultCard icon="Pin" title="Find a Telikom retail store" description="Explore the official store directory to find a location near you." primary><Action href={website+'/locations/retail'}>Open store locator</Action></ResultCard>
+  <ResultCard icon="Pin" title="Find a Telikom retail store" description="Explore the official store directory to find a location near you." primary><Action href={retailPage}>Open store locator</Action></ResultCard>
   <ResultCard icon="Building" title="Telikom Rumana Building" description="National headquarters, Port Moresby.">
-   <dl className={styles.supportAddress}><dt>Physical address</dt><dd>Section 144 Allotment 17, Kumul Avenue, Waigani NCD, Port Moresby, Papua New Guinea</dd><dt>Postal address</dt><dd>P.O. Box 1349, Waigani, N.C.D., Papua New Guinea</dd><dt>Reception operating hours</dt><dd>Monday to Friday, 8:00 AM to 5:00 PM</dd></dl>
-   <Action href="https://maps.app.goo.gl/S7BuW3rYr3A5Zi2E8">Get directions</Action>
+   <dl className={styles.supportAddress}><dt>Physical address</dt><dd>Section 136 Allotment 17, Kumul Avenue, Waigani 131</dd><dt>Postal address</dt><dd>P.O. Box 1349, Waigani, N.C.D., Papua New Guinea</dd></dl>
+   <Action href={contactPage}>View contact and map</Action>
   </ResultCard>
  </div>;
  return <div className={styles.supportAnswerPanel}><label className={styles.supportSearch}><Icon name="Search" size={19}/><input type="search" aria-label="Search help" placeholder="Search help" value={search} onChange={e=>setSearch(e.target.value)}/></label><div className={styles.supportFaqs}>{faqs.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}{!faqs.length&&<p>No matching answers. Try a different search or choose another way to contact us.</p>}</div></div>;
